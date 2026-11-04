@@ -244,6 +244,352 @@ CANDY_CORN = Sprite(
 )
 
 
+# A turkey, front on, the way children draw them -- which is the only view
+# that reads at this size. In profile it is a brown bird; it is the fan that
+# says turkey.
+#
+# The fan is three bands, red outside to yellow in, broken into seven feathers
+# by dark quills. Without the quills it is a sunset behind a potato. Head and
+# body are one round shape, with the wattle hanging over the breast: a
+# separate head on a neck is too small here to carry a face.
+TURKEY = Sprite(
+    rows=(
+        "......rr...rrr...rr......",
+        "....rrrrr.rrrrr.rrrrr....",
+        "..r.rrrrr-rrrrr-rrrrr.r..",
+        ".rr-rooor-rrrrr-rooor-rr.",
+        ".rr-ooooo-ooooo-ooooo-rr.",
+        "rro-ooooo-ooooo-ooooo-orr",
+        "rro-oyyyo-oyyyo-oyyyo-orr",
+        "rro-oyyyy-yyyyy-yyyyo-orr",
+        "rro-yyyyy-bbbbb-yyyyy-orr",
+        "rroo-yyybbbbbbbbbyyy-oorr",
+        "rroyy-bbbkbbbbbkbbb-yyorr",
+        "rroyy-bbbbbYYYbbbbb-yyorr",
+        "rroyy-bbbbbbRbbbbbb-yyorr",
+        "rroyy-bbbbbbRbbbbbb-yyorr",
+        ".roy-bbbbbbbRbbbbbbb-yor.",
+        "......bbbBBBBBBBbbb......",
+        ".....bbbBBBBBBBBBbbb.....",
+        ".....bbBBBBBBBBBBBbb.....",
+        ".....bbBBBBBBBBBBBbb.....",
+        "......bbBBBBBBBBBbb......",
+        ".......bbBBBBBBBbb.......",
+        "........bbbbbbbbb........",
+        ".........Y.....Y.........",
+        "........YYY...YYY........",
+    ),
+    palette={
+        "r": "#c0392b",     # outer band of the fan
+        "o": "#e67e22",
+        "y": "#f1c40f",
+        "-": "#6b3a1f",     # quills between the feathers
+        "b": "#7a4a24",     # body
+        "B": "#9c6232",     # breast, lighter so the body has a front
+        "k": "#000000",     # eyes
+        "Y": "#f0b030",     # beak and feet
+        "R": "#d6202a",     # wattle
+    },
+)
+
+
+# A slice of pumpkin pie, point to the left, seen from a little above so the
+# top shows as well as the cut face. Both are needed: the top alone is an
+# orange triangle, the face alone is a layered bar.
+#
+# The crust is what makes it pie rather than cheese -- pale, raised at the back
+# where the rim is, and running under the whole slice. The whipped cream sits
+# toward the point, where it would be put.
+PUMPKIN_PIE = Sprite(
+    rows=(
+        "....................cc..",
+        "...................cccC.",
+        ".............w.....cccC.",
+        "............www...#cccC.",
+        "...........wwwww###cccC.",
+        "..........wwwwwww##cccC.",
+        ".........wwwwwwwww#cccC.",
+        ".......####wwwww###cccC.",
+        ".....##############cccC.",
+        "..#################cccC.",
+        "fffffffffffffffffffcccCC",
+        ".ffffffffffffffffffcccCC",
+        "..cccccccccccccccccccccC",
+        "...ccccccccccccccccccCC.",
+    ),
+    palette={
+        "#": "#c9631c",     # filling, top
+        "f": "#a84d14",     # filling, cut face -- darker, it faces away from the light
+        "c": "#e0b066",     # crust
+        "C": "#b8833e",     # crust in shadow
+        "w": "#f6f1e4",     # whipped cream
+    },
+)
+
+
+# An acorn, sized to be scattered like the leaves. The cap has to be darker
+# and wider than the nut, or it reads as a mushroom upside down.
+ACORN = Sprite(
+    rows=(
+        "...s...",
+        ".ccccc.",
+        "ccCcCcc",
+        ".ccccc.",
+        ".nnnnn.",
+        ".nnnnN.",
+        ".nnnnN.",
+        "..nnN..",
+        "...n...",
+    ),
+    palette={
+        "s": "#4a3018",     # stalk
+        "c": "#7a5530",     # cap
+        "C": "#5a3c20",     # cap, the scales
+        "n": "#c08a3e",     # nut
+        "N": "#9a6a2a",     # nut in shadow
+    },
+)
+
+
+# The Golden Snitch. The wings are what make it the Snitch rather than a gold
+# coin, so they are broad -- thin wings read as a necklace with a pendant. They
+# sweep up and out from the sides, with the feathers broken along the trailing
+# edge. The ball is lit from the top left and shaded bottom right, which is
+# just enough to make it a sphere.
+SNITCH = Sprite(
+    rows=(
+        "ww.......................ww",
+        "wwww...................wwww",
+        ".wwwwww....ggggg....wwwwww.",
+        ".wwwwwwww.gHHgggg.wwwwwwww.",
+        "..wWwWwWwgHHggggggwWwWwWw..",
+        "...w.w.wwgHgggggggww.w.w...",
+        ".........gggggggdg.........",
+        ".........ggggggddg.........",
+        "..........gggdddd..........",
+        "...........ddddd...........",
+    ),
+    palette={
+        "w": "#ece8da",     # wings
+        "W": "#b9b4a2",     # the gaps between the feathers
+        "g": "#e3b230",     # gold
+        "H": "#fff0a0",     # highlight
+        "d": "#a87c1c",     # gold in shadow
+    },
+)
+
+
+# One of the floating candles from the Great Hall. Small on purpose: these are
+# for setting in rows above a line of text, not for standing alone. No holder
+# and no base -- floating is the joke.
+FLOATING_CANDLE = Sprite(
+    rows=(
+        "..y..",
+        ".yoy.",
+        ".yoy.",
+        "..y..",
+        "..k..",
+        "wwwwW",
+        "wwwwW",
+        "wwwwW",
+        "wwwwW",
+        "wwwwW",
+        "wwwwW",
+        "wwwwW",
+        "wwwwW",
+    ),
+    palette={
+        "y": "#ffd75a",     # flame
+        "o": "#ff8c1e",     # its hot centre
+        "k": "#3a3a3a",     # wick
+        "w": "#efe6cf",     # wax
+        "W": "#cbbf9f",     # wax in shadow, so it is a cylinder, not a slab
+    },
+)
+
+
+# The four house banners, as they hang in the Great Hall: cloth on a rod,
+# trimmed in the house's second colour, cut to a swallowtail at the foot, the
+# animal in the middle. 28 tall so a row of them fits the panel with a pixel
+# to spare above and below.
+#
+# The animals have eleven pixels across, so each is built on the one feature
+# that says what it is: the lion's mane around a lighter face, the snake's
+# S with a head and a red tongue, the eagle's spread wings, the badger's
+# black stripes through the eyes on a white face. The colours do the rest --
+# scarlet and gold, green and silver, blue and bronze, yellow and black are
+# recognisable before the animal is.
+#
+# Hufflepuff's black trim is a dark brown instead: true black disappears
+# against an unlit panel, and the banner would lose its edge.
+GRYFFINDOR_BANNER = Sprite(
+    rows=(
+        "===============",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tff#f#f#f#fft.",
+        ".tf#########ft.",
+        ".t###LLLLL###t.",
+        ".t##LkLLLkL##t.",
+        ".t##LLLLLLL##t.",
+        ".t##LLkkkLL##t.",
+        ".t###LLkLL###t.",
+        ".tf##LkLkL##ft.",
+        ".tff#######fft.",
+        ".tffff###fffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tfffff.ffffft.",
+        "..tffff.fffft..",
+        "...tfff.ffft...",
+        "....tff.fft....",
+        ".....tf.ft.....",
+        "......t.t......",
+    ),
+    palette={
+        "=": "#8a6a2a",     # the rod it hangs from
+        "f": "#7f0909",     # the cloth
+        "t": "#d3a625",     # trim
+        "#": "#d3a625",     # the emblem
+        "k": "#3a0404",     # detail
+        "L": "#f0cf6a",     # the face, lighter than the mane
+    },
+)
+
+
+SLYTHERIN_BANNER = Sprite(
+    rows=(
+        "===============",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffff####ffft.",
+        ".tfff##ff###ft.",
+        ".tfff##ff#k##t.",
+        ".tfff##fff###t.",
+        ".tffff####ffrt.",
+        ".tffffff###fft.",
+        ".tfffffff##fft.",
+        ".tf##ffff##fft.",
+        ".tff######ffft.",
+        ".tfff###ffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tfffff.ffffft.",
+        "..tffff.fffft..",
+        "...tfff.ffft...",
+        "....tff.fft....",
+        ".....tf.ft.....",
+        "......t.t......",
+    ),
+    palette={
+        "=": "#6b6b6b",     # the rod it hangs from
+        "f": "#1a472a",     # the cloth
+        "t": "#aaaaaa",     # trim
+        "#": "#c8c8c8",     # the emblem
+        "k": "#c0392b",     # detail
+        "r": "#c0392b",     # tongue
+    },
+)
+
+
+RAVENCLAW_BANNER = Sprite(
+    rows=(
+        "===============",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tfffff#ffffft.",
+        ".tffff###fffft.",
+        ".t#fff#k#fff#t.",
+        ".t##ff###ff##t.",
+        ".t###f###f###t.",
+        ".t###########t.",
+        ".tf#########ft.",
+        ".tfff#####ffft.",
+        ".tffff###fffft.",
+        ".tfff#f#f#ffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tfffff.ffffft.",
+        "..tffff.fffft..",
+        "...tfff.ffft...",
+        "....tff.fft....",
+        ".....tf.ft.....",
+        "......t.t......",
+    ),
+    palette={
+        "=": "#6b4a2a",     # the rod it hangs from
+        "f": "#0e1a40",     # the cloth
+        "t": "#946b2d",     # trim
+        "#": "#b98a45",     # the emblem
+        "k": "#0e1a40",     # detail
+    },
+)
+
+
+HUFFLEPUFF_BANNER = Sprite(
+    rows=(
+        "===============",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".t#fffffffff#t.",
+        ".t###fWWWf###t.",
+        ".t####WWW####t.",
+        ".t##e#WWW#e##t.",
+        ".tW###WWW###Wt.",
+        ".tWW##WWW##WWt.",
+        ".tfWW#WWW#WWft.",
+        ".tffWWWWWWWfft.",
+        ".tfffWWkWWffft.",
+        ".tffffWWWfffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tffffffffffft.",
+        ".tfffff.ffffft.",
+        "..tffff.fffft..",
+        "...tfff.ffft...",
+        "....tff.fft....",
+        ".....tf.ft.....",
+        "......t.t......",
+    ),
+    palette={
+        "=": "#5a4a2a",     # the rod it hangs from
+        "f": "#ecb939",     # the cloth
+        "t": "#6b4a1c",     # trim
+        "#": "#1c1a18",     # the emblem
+        "W": "#f4f1e6",     # white of the face
+        "e": "#f4f1e6",     # eyes
+        "k": "#1c1a18",     # detail
+    },
+)
+
+
 SPRITES: dict[str, Sprite] = {
     "sweatpants": SWEATPANTS,
     "spiderweb": SPIDERWEB,
@@ -252,6 +598,23 @@ SPRITES: dict[str, Sprite] = {
     "leaf": LEAF_SPECK,
     "pumpkin": PUMPKIN,
     "candycorn": CANDY_CORN,
+    "turkey": TURKEY,
+    "pie": PUMPKIN_PIE,
+    "acorn": ACORN,
+    "snitch": SNITCH,
+    "candle": FLOATING_CANDLE,
+    "gryffindor": GRYFFINDOR_BANNER,
+    "slytherin": SLYTHERIN_BANNER,
+    "ravenclaw": RAVENCLAW_BANNER,
+    "hufflepuff": HUFFLEPUFF_BANNER,
+}
+
+# For the house scene: each house's banner and the colour its name is set in.
+HOUSES: dict[str, tuple[Sprite, str]] = {
+    "gryffindor": (GRYFFINDOR_BANNER, "#d3a625"),
+    "slytherin": (SLYTHERIN_BANNER, "#aaaaaa"),
+    "ravenclaw": (RAVENCLAW_BANNER, "#946b2d"),
+    "hufflepuff": (HUFFLEPUFF_BANNER, "#ecb939"),
 }
 
 

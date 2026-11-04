@@ -51,6 +51,7 @@ You can also render one directly, which is how the preview page does it:
 | [`date`](#date) | Day and date, no clock |
 | [`entities`](#entities) | Home Assistant entity states |
 | [`holiday`](#holiday) | The currently active holiday |
+| [`house`](#house) | A Hogwarts house banner, or all four |
 | [`instagram`](#instagram) | Follower and post counts for an Instagram account |
 | [`language`](#language) | A word or phrase in another language, and what it means |
 | [`panels`](#panels) | Test card: shows the physical 64px modules |
@@ -220,6 +221,17 @@ The currently active holiday
 |---|---|---|---|
 | `name` | text | — | Pin to one holiday by name or slug. |
 | `index` | number | `0` | Which one, when several are active at once. (min 0) |
+| `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
+
+### `house`
+
+A Hogwarts house banner, or all four
+
+| Param | Type | Default | Means |
+|---|---|---|---|
+| `house` | select | `all` | One house's banners either side of its name, or all four hung in a row. One of: `all`, `gryffindor`, `slytherin`, `ravenclaw`, `hufflepuff`. |
+| `text` | text | — | Words between the banners; the house name if empty. |
+| `candles` | bool | `true` | Floating candles between the banners in the row of four. |
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 
 ### `instagram`

@@ -9,7 +9,7 @@ from typing import Any
 
 from ..canvas import Canvas
 from ..fonts import get_font
-from ..sprites import SPRITES, draw_sprite, get_sprite
+from ..sprites import HOUSES, SPRITES, draw_sprite, get_sprite
 from .base import Param, RenderContext, register
 
 
@@ -111,3 +111,74 @@ def render_sprite_sheet(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
         draw_sprite(c, sprite, x, (c.height - sprite.height) // 2)
         x += sprite.width + 4
     return c
+
+
+@register("house", description="A Hogwarts house banner, or all four",
+          params=[
+              Param("house", "select", "all", options=["all", *HOUSES],
+                    help="One house's banners either side of its name, "
+                         "or all four hung in a row"),
+              Param("text", "text", "",
+                    help="Words between the banners; the house name if empty"),
+              Param("candles", "bool", True,
+                    help="Floating candles between the banners in the row of four"),
+              Param("background", "color", "black", options="@colors"),
+          ])
+def render_house(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
+    c = ctx.canvas()
+    c.clear(params.get("background", "black"))
+    house = str(params.get("house", "all")).strip().lower()
+
+    if house in HOUSES:
+        _one_house(c, house, str(params.get("text") or "").strip())
+    else:
+        _great_hall(c, bool(params.get("candles", True)))
+    return c
+
+
+def _one_house(c: Canvas, house: str, words: str) -> None:
+    """Banner, name, banner -- the name in the house's second colour."""
+    banner, color = HOUSES[house]
+    words = words or house.upper()
+    font = get_font("5x7")
+    top = (c.height - banner.height) // 2
+    margin = 2
+    room = c.width - 2 * (margin + banner.width) - 8
+
+    if room < font.measure(words):
+        # No room for words beside two banners (a single 64px module): the
+        # banner alone says which house better than a truncated name would.
+        draw_sprite(c, banner, (c.width - banner.width) // 2, top)
+        return
+
+    draw_sprite(c, banner, margin, top)
+    draw_sprite(c, banner, c.width - margin - banner.width, top)
+    scale = 1
+    for candidate in (3, 2):
+        if font.measure(words) * candidate <= room and font.height * candidate <= c.height - 4:
+            scale = candidate
+            break
+    c.centered(words, color, font, scale=scale, max_width=room)
+
+
+def _great_hall(c: Canvas, candles: bool) -> None:
+    """All four banners spaced evenly, with candles floating in the gaps.
+
+    The candles sit at fixed, staggered heights rather than in a line: in a
+    line they read as a fence.
+    """
+    banners = [b for b, _ in HOUSES.values()]
+    width = banners[0].width
+    gap = (c.width - width * len(banners)) // (len(banners) + 1)
+    top = (c.height - banners[0].height) // 2
+    candle = SPRITES["candle"]
+    for i, banner in enumerate(banners):
+        x = gap + i * (width + gap)
+        draw_sprite(c, banner, x, top)
+        if not candles or i == len(banners) - 1 or gap < candle.width * 2 + 6:
+            continue
+        # Two candles in each gap, out of step with each other.
+        left, right = x + width, x + width + gap
+        for k, y in enumerate(((3, 12), (11, 4), (6, 14))[i]):
+            cx = left + (right - left) * (k + 1) // 3 - candle.width // 2
+            draw_sprite(c, candle, cx, y)

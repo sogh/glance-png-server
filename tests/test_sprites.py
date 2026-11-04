@@ -154,3 +154,53 @@ def test_an_oversized_sprite_scale_is_clamped(app, now):
 def test_the_sprite_never_touches_the_top_or_bottom_edge(app, now):
     c, _ = app.render_scene("sprite", {"sprite_scale": 3}, app.context(now))
     assert c.image.size == (192, 32)
+
+
+# --- thanksgiving and hogwarts ---------------------------------------------
+
+def test_the_turkey_fan_runs_red_outside_to_yellow_in():
+    sprite = get_sprite("turkey")
+    row = sprite.rows[8]
+    outer, inner = sprite.color_for(row[0]), sprite.color_for(row[4])
+    assert outer[0] > outer[1] * 2, "the outer band is red"
+    assert inner[1] > outer[1], "the inner band is yellower"
+
+
+def test_the_snitch_has_wings_on_both_sides():
+    sprite = get_sprite("snitch")
+    assert sprite.rows[0][0] != "." and sprite.rows[0][-1] != "."
+
+
+@pytest.mark.parametrize("house,field", [
+    ("gryffindor", "red"), ("slytherin", "green"),
+    ("ravenclaw", "blue"), ("hufflepuff", "yellow"),
+])
+def test_each_banner_is_in_its_house_colour(house, field):
+    """The colours are recognisable before the animal is."""
+    sprite = get_sprite(house)
+    r, g, b = sprite.color_for("f")
+    assert {"red": r > g + 60 and r > b + 60,
+            "green": g > r and g > b,
+            "blue": b > r and b > g,
+            "yellow": r > b + 100 and g > b + 100}[field]
+
+
+@pytest.mark.parametrize("house", ["all", "gryffindor", "slytherin", "ravenclaw", "hufflepuff"])
+def test_the_house_scene_renders(app, now, house):
+    c, label = app.render_scene("house", {"house": house}, app.context(now))
+    assert not label.startswith("error:")
+    for x in (0, c.width - 1):
+        assert all(sum(c.image.getpixel((x, y))) == 0 for y in range(32))
+
+
+def test_one_house_on_a_single_module_keeps_the_banner(app, now):
+    c, _ = app.render_scene("house", {"house": "slytherin"}, app.context(now, width=64))
+    assert c.width == 64
+    assert any(sum(p) > 0 for p in c.image.get_flattened_data())
+
+
+def test_the_house_name_is_replaceable(app, now):
+    named, _ = app.render_scene("house", {"house": "gryffindor"}, app.context(now))
+    custom, _ = app.render_scene(
+        "house", {"house": "gryffindor", "text": "10 points"}, app.context(now))
+    assert named.to_ascii() != custom.to_ascii()
