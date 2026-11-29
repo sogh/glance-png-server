@@ -145,3 +145,24 @@ def test_the_santa_countdown(festive_app):
     canvas, label = festive_app.render_scene("countdown", params, ctx)
     assert label == "countdown"
     assert canvas.festive, "the countdown dresses itself; the layer stands down"
+
+
+def test_the_tableau_gets_snow_and_nothing_else(festive_app):
+    ctx = festive_app.context(datetime(2026, 12, 5, 12, 0, tzinfo=TZ))
+    plain = festive_app.render_scene("tableau", {}, festive_app.context(
+        datetime(2026, 9, 5, 12, 0, tzinfo=TZ)))[0]
+    snowy = festive_app.render_scene("tableau", {}, ctx)[0]
+    before, after = list(plain.image.getdata()), list(snowy.image.getdata())
+    changed = [i for i, (a, b) in enumerate(zip(before, after)) if a != b]
+    assert changed, "it snows on the tableau in season"
+    assert all(max(before[i]) < layers.DARK for i in changed), "only onto blank"
+    assert all(after[i] in (layers._FLAKE, layers._FLAKE_DIM) for i in changed)
+
+
+def test_a_narrow_tableau_keeps_its_middle(festive_app):
+    ctx = festive_app.context(datetime(2026, 9, 5, 12, 0, tzinfo=TZ), width=64)
+    canvas, label = festive_app.render_scene("tableau", {}, ctx)
+    assert label == "tableau"
+    # The Santa hat is the middle of the default arrangement and survives.
+    fold = (0x9c, 0x14, 0x14)        # the hat's darker red; nothing else uses it
+    assert fold in set(canvas.image.getdata())

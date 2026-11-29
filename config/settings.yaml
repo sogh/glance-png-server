@@ -464,6 +464,12 @@ channels:
         gradient_to: green
         today_text: HO HO HO
         within: 40
+    # Trees with presents under them and a Santa hat in the middle, standing
+    # on a strip of snow. The Christmas layer snows on it and adds nothing else.
+    - scene: tableau
+      when: { season: christmas }
+      params:
+        ground: "#b4c3dc"
     # Counting down to the real equinox, not to a date somebody typed. It
     # schedules itself: `within: 30` keeps it out of the rotation until the
     # target is a month off, so it is not taking a slot in March to say 190.

@@ -63,6 +63,7 @@ You can also render one directly, which is how the preview page does it:
 | [`sprite`](#sprite) | Text with a pixel-art sprite set into it |
 | [`sprites`](#sprites) | Every sprite, for checking the art |
 | [`static`](#static) | A PNG file from assets/static/ |
+| [`tableau`](#tableau) | Several sprites standing in a row on a common floor |
 | [`text`](#text) | Fixed text from the channel config |
 | [`tides`](#tides) | The tide now, which way it is going, and the next highs and lows |
 | [`today-agenda`](#today-agenda) | What is left on today's calendar |
@@ -379,6 +380,16 @@ A PNG file from assets/static/
 | `valign` | select | `middle` | Where the image sits if it is shorter than 32px. One of: `top`, `middle`, `bottom`. |
 | `caption` | text | — | Text bar along the bottom. |
 | `caption_color` | color | `white` | One of: any palette colour or `#rrggbb`. |
+| `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
+
+### `tableau`
+
+Several sprites standing in a row on a common floor
+
+| Param | Type | Default | Means |
+|---|---|---|---|
+| `sprites` | text | `tree,gift,bigtree,present,santahat,tallgift,bigtree,present,tree` | Comma-separated sprite names, left to right. |
+| `ground` | color | — | A strip of ground for them to stand on; blank for none. One of: any palette colour or `#rrggbb`. |
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 
 ### `text`

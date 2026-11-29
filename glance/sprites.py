@@ -845,6 +845,69 @@ SANTA = Sprite(
 )
 
 
+# A Santa hat on its own, lying the way it would on a table: the band flat, the
+# cone rising off it and flopping over to one side, the bobble hanging off the
+# tip. The darker red down one side is the fold; without it the cone is a flag.
+SANTA_HAT = Sprite(
+    rows=(
+        ".....rrrr.......",
+        "....rrrrrrr.....",
+        "...rrrrrrrrrr...",
+        "...rrrrrrrdrrr..",
+        "..rrrrrrrd..rrd.",
+        "..rrrrrrrd...rd.",
+        "..rrrrrrrd..www.",
+        ".rrrrrrrrrdwwwww",
+        ".rrrrrrrrrdwwwww",
+        ".rrrrrrrrrd.www.",
+        "wwwwwwwwwwww....",
+        "wgwwwwgwwwwg....",
+        "wwwwwwwwwwww....",
+    ),
+    palette={"r": "#e62828", "d": "#9c1414", "w": "#ececec", "g": "#b4b4be"},
+)
+
+# Two bigger presents, to stand under a tree at the same scale as it. The lid
+# overhangs the box by a pixel each side: without the step it is a flag, not a
+# box.
+GIFT = Sprite(
+    rows=(
+        "..rrr...rrr..",
+        ".r..rr.rr..r.",
+        "..rrr.r.rrr..",
+        "GGGGGGrGGGGGG",
+        "GGGGGGrGGGGGG",
+        ".ggggg.ggggg.",
+        ".gggggrggggg.",
+        ".gggggrggggg.",
+        ".rrrrrrrrrrr.",
+        ".gggggrggggg.",
+        ".gggggrggggg.",
+        ".gggggrggggg.",
+    ),
+    palette={"r": "#ff2828", "G": "#2ab45a", "g": "#1a8c44"},
+)
+
+TALL_GIFT = Sprite(
+    rows=(
+        ".ww.ww...",
+        "..www....",
+        "BBBBwBBBB",
+        "BBBBwBBBB",
+        ".bbbwbbb.",
+        ".bbbwbbb.",
+        ".bbbwbbb.",
+        ".wwwwwww.",
+        ".bbbwbbb.",
+        ".bbbwbbb.",
+        ".bbbwbbb.",
+        ".bbbwbbb.",
+        ".bbbwbbb.",
+    ),
+    palette={"w": "#e6e6f0", "B": "#5a8cff", "b": "#3264dc"},
+)
+
+
 SPRITES: dict[str, Sprite] = {
     "sweatpants": SWEATPANTS,
     "spiderweb": SPIDERWEB,
@@ -875,6 +938,9 @@ SPRITES: dict[str, Sprite] = {
     "bell": BELL,
     "gingerbread": GINGERBREAD,
     "santa": SANTA,
+    "santahat": SANTA_HAT,
+    "gift": GIFT,
+    "tallgift": TALL_GIFT,
 }
 
 # For the house scene: each house's banner and the colour its name is set in.

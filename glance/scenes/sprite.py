@@ -9,6 +9,7 @@ from typing import Any
 
 from ..canvas import Canvas
 from ..fonts import get_font
+from ..layout import MARGIN, centre
 from ..sprites import HOUSES, SPRITES, draw_sprite, get_sprite
 from .base import Param, RenderContext, register
 
@@ -182,3 +183,56 @@ def _great_hall(c: Canvas, candles: bool) -> None:
         for k, y in enumerate(((3, 12), (11, 4), (6, 14))[i]):
             cx = left + (right - left) * (k + 1) // 3 - candle.width // 2
             draw_sprite(c, candle, cx, y)
+
+
+# Trees with presents under them and a Santa hat in the middle.
+CHRISTMAS_TABLEAU = "tree,gift,bigtree,present,santahat,tallgift,bigtree,present,tree"
+
+
+@register("tableau", description="Several sprites standing in a row on a common floor",
+          params=[
+              Param("sprites", "text", CHRISTMAS_TABLEAU,
+                    help="Comma-separated sprite names, left to right"),
+              Param("ground", "color", None, options="@colors",
+                    help="A strip of ground for them to stand on; blank for none"),
+              Param("background", "color", "black", options="@colors"),
+          ])
+def render_tableau(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
+    """A little set piece: sprites spaced evenly, all standing on one floor.
+
+    Bottom-aligned rather than centred. Centred, a tree and a present float at
+    different heights and the row reads as a sticker sheet; standing on the
+    same line it reads as a room. On a narrower panel, sprites are dropped from
+    the ends inward until the rest fit, so the middle of the arrangement --
+    usually the point of it -- survives.
+    """
+    c = ctx.canvas()
+    c.clear(params.get("background", "black"))
+    names = [n.strip() for n in str(params.get("sprites") or CHRISTMAS_TABLEAU).split(",") if n.strip()]
+    sprites = [s for s in (get_sprite(n) for n in names) if s is not None]
+    if not sprites:
+        c.centered("no sprites", "red", "3x5")
+        return c
+
+    ground = params.get("ground")
+    floor = c.height - (2 if ground else 0)
+    if ground:
+        c.fill_rect(0, floor, c.width, c.height - floor, ground)
+
+    room = c.width - 2 * MARGIN
+    min_gap = 3
+    while len(sprites) > 1 and (sum(s.width for s in sprites)
+                                + min_gap * (len(sprites) - 1) > room):
+        # Drop from whichever end is longer, keeping the middle.
+        sprites.pop(0 if len(sprites) % 2 == 0 else -1)
+
+    total = sum(s.width for s in sprites)
+    gap = (room - total) // max(1, len(sprites) - 1) if len(sprites) > 1 else 0
+    gap = min(gap, 14)                      # past this they stop being a group
+    x = centre(c.width, total + gap * (len(sprites) - 1))
+    for sprite in sprites:
+        draw_sprite(c, sprite, x, max(0, floor - sprite.height))
+        x += sprite.width + gap
+    # It is a picture already; the seasonal layer may snow on it, no more.
+    c.festive = "snow"
+    return c

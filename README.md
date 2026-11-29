@@ -399,6 +399,10 @@ other, and `today_text` is what it says on the day itself:
     within: 40                      # and gone again on the 26th
 ```
 
+The `tableau` scene is the matching set piece: trees with presents under them
+and a Santa hat in the middle, all standing on one floor. `sprites` takes any
+comma-separated list instead, and `ground` draws a strip for them to stand on.
+
 `motif: leaves` scatters autumn leaves down both margins, and `gradient_to`
 ramps the digits from `color` to that — amber to red reads as autumn without
 needing to say so. The scatter is fixed rather than random: one that changed

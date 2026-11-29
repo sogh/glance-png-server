@@ -85,7 +85,8 @@ one in the biggest gap when the sides are full; otherwise a light snowfall
 into whatever is flat and empty, which on the `sky` panel means the sky.
 Which sprites a panel gets is fixed for the day and changes overnight, so
 nothing flickers between fetches. A scene that has dressed itself -- the
-countdown with `motif: christmas` -- is left alone.
+countdown with `motif: christmas` -- is left alone, and the `tableau` scene
+only gets the snow.
 
 ## `server`
 

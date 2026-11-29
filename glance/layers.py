@@ -325,7 +325,12 @@ def snowfall(canvas: Canvas, occ: Occupancy, key: str) -> int:
 
 def christmas(canvas: Canvas, key: str, day: date) -> str:
     """Decorate one finished panel. Returns what it did, for tests and logs."""
-    if getattr(canvas, "festive", False):
+    festive = getattr(canvas, "festive", False)
+    if festive == "snow":
+        # Already a Christmas picture: more trees would crowd it, but snow
+        # falling over it is the one thing it cannot draw for itself.
+        return "snow" if snowfall(canvas, Occupancy(canvas), key) else "own"
+    if festive:
         return "own"                  # the scene already dressed itself
     occ = Occupancy(canvas)
     if place_sprites(canvas, occ, pick_kit(key, day)):
