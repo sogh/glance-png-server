@@ -64,6 +64,29 @@ dimmer than dawn.
 on any image URL overrides it for that request, which is how the preview page
 shows artwork at full output.
 
+## `layers`
+
+Seasonal decoration laid over every finished panel, after the scene draws and
+before dimming -- so every scene gets it, artwork included, without knowing.
+
+```yaml
+layers:
+  christmas: true           # the day after Thanksgiving to New Year's Eve
+```
+
+Everything is on by default. `layers: false` switches them all off; a single
+layer can be turned off by name.
+
+**`christmas`** tucks something festive into whatever blank each panel has,
+and never draws over the panel's own content: a matched pair of sprites either
+side of the content (a tree, holly, candy canes, baubles, bells, a present and
+a stocking, gingerbread) stepping down to smaller ones when the gap is narrow;
+one in the biggest gap when the sides are full; otherwise a light snowfall
+into whatever is flat and empty, which on the `sky` panel means the sky.
+Which sprites a panel gets is fixed for the day and changes overnight, so
+nothing flickers between fetches. A scene that has dressed itself -- the
+countdown with `motif: christmas` -- is left alone.
+
 ## `server`
 
 | Key | Default | Means |
@@ -281,7 +304,7 @@ channels:
 | `static` | Shorthand for `scene: static:<name>`. |
 | `params` | Scene parameters. Unrecognised top-level keys are treated as params too. |
 | `takeover` | Pre-empts the rotation while available, without disturbing where the rotation had got to. |
-| `when` | `months`, `weekdays`, `hours` (list or `{from,to}`, wrapping midnight), `dates` (`"MM-DD"`), `from`/`to` (`"HH:MM"`), `mode`, `not_mode`. |
+| `when` | `months`, `weekdays`, `hours` (list or `{from,to}`, wrapping midnight), `dates` (`"MM-DD"`), `from`/`to` (`"HH:MM"`), `mode`, `not_mode`, `season` (`christmas`: the day after Thanksgiving to New Year's Eve). |
 | `dwell` | Seconds to hold before advancing. The only way to control pace — the device's refresh interval is not ours to set. |
 | `enabled` | `false` parks an entry without deleting it. |
 

@@ -590,6 +590,261 @@ HUFFLEPUFF_BANNER = Sprite(
 )
 
 
+# --- Christmas ---------------------------------------------------------------
+#
+# Mostly small on purpose: these are what the Christmas layer (layers.py) tucks
+# into the blank beside a panel's content, so they have to fit the gaps that
+# real panels leave -- often a dozen pixels or less. Santa and the big tree are
+# the exceptions, for the countdown, where they are the subject.
+
+# A tree in three tiers with a star on top. The tiers stepping in is what makes
+# it a fir rather than a green triangle; the trunk is what makes it a tree
+# rather than an arrow.
+XMAS_TREE = Sprite(
+    rows=(
+        "....y....",
+        "...yyy...",
+        "....g....",
+        "...ggg...",
+        "..ggrgg..",
+        "...ggg...",
+        "..gggbg..",
+        ".ggggggg.",
+        "..ggggg..",
+        ".gyggggg.",
+        "ggggggrgg",
+        "....t....",
+        "....t....",
+    ),
+    palette={
+        "y": "#ffd23c",     # star, and a bauble
+        "g": "#1e9a46",
+        "r": "#ff2828",
+        "b": "#46aaff",
+        "t": "#8a5028",     # trunk
+    },
+)
+
+# The big one, for the countdown. Same idea at twice the height, with a strand
+# of lights wound round it rather than a few baubles.
+BIG_TREE = Sprite(
+    rows=(
+        ".......y.......",
+        "......yyy......",
+        ".......y.......",
+        ".......g.......",
+        "......ggg......",
+        ".....ggrgg.....",
+        "....ggggggg....",
+        "......ggg......",
+        ".....ggggg.....",
+        "....gbggggg....",
+        "...ggggggyggg..",
+        ".....ggggg.....",
+        "....ggggggg....",
+        "...ggrgggggg...",
+        "..gggggggggbg..",
+        ".gggygggggggg..",
+        "....ggggggg....",
+        "...gggggggrgg..",
+        "..gggbggggggg..",
+        ".gggggggggyggg.",
+        "ggggrgggggggggg",
+        "......ttt......",
+        "......ttt......",
+        "....kkkkkkk....",
+        ".....kkkkk.....",
+    ),
+    palette={
+        "y": "#ffd23c",
+        "g": "#1e9a46",
+        "r": "#ff2828",
+        "b": "#46aaff",
+        "t": "#8a5028",
+        "k": "#b42828",     # a red pot
+    },
+)
+
+# A sprig of holly: two spiky leaves splayed down and out, three berries where
+# they meet. The notches along the leaf edges are the whole difference between
+# holly and any other leaf.
+HOLLY = Sprite(
+    rows=(
+        "....rr.rr....",
+        "#.#.rr.rr.#.#",
+        "####..r..####",
+        ".####rrr####.",
+        "#.####r####.#",
+        "..#.##.##.#..",
+    ),
+    palette={"#": "#169a3c", "r": "#ff2828"},
+)
+
+# A glass bauble: a gold cap and loop, a body, one highlight up and to the left.
+# The highlight is the only thing that says glass rather than ball.
+ORNAMENT = Sprite(
+    rows=(
+        "...y...",
+        "..yyy..",
+        ".rrrrr.",
+        "rWrrrrr",
+        "rWrrrrr",
+        "rrrrrrr",
+        "rrrrrrd",
+        ".rrrdd.",
+        "..ddd..",
+    ),
+    palette={"y": "#ffd23c", "r": "#e62828", "W": "#ffb4b4", "d": "#a01818"},
+)
+
+# A candy cane. The stripes run on the diagonal: horizontal ones make it a
+# barber's pole.
+CANDY_CANE = Sprite(
+    rows=(
+        "..wrrw..",
+        ".rw..rw.",
+        "rw....wr",
+        "wr....rr",
+        "rr.....w",
+        "ww......",
+        "wr......",
+        "rr......",
+        "rw......",
+        "ww......",
+        "wr......",
+    ),
+    palette={"r": "#ff2828", "w": "#e6e6e6"},
+)
+
+# Snow, in two sizes. Six-armed would be right and does not survive 7px, so it
+# is eight -- which at this size nobody counts.
+SNOWFLAKE = Sprite(
+    rows=(
+        "...#...",
+        ".#.#.#.",
+        "..###..",
+        "###.###",
+        "..###..",
+        ".#.#.#.",
+        "...#...",
+    ),
+    palette={"#": "#cfe4ff"},
+)
+
+SNOWFLAKE_SMALL = Sprite(
+    rows=(
+        "#.#",
+        ".#.",
+        "#.#",
+    ),
+    palette={"#": "#cfe4ff"},
+)
+
+STAR = Sprite(
+    rows=(
+        "..#..",
+        ".###.",
+        "#####",
+        ".###.",
+        ".#.#.",
+    ),
+    palette={"#": "#ffd23c"},
+)
+
+# A present: red paper, gold ribbon both ways, a bow on top.
+PRESENT = Sprite(
+    rows=(
+        ".yy.yy.",
+        "..yyy..",
+        "rrryrrr",
+        "rrryrrr",
+        "yyyyyyy",
+        "rrryrrr",
+        "rrryrrr",
+        "rrryrrr",
+    ),
+    palette={"r": "#e62828", "y": "#ffd23c"},
+)
+
+# The toe has to point sideways and the cuff has to be white, or it is a red
+# sock.
+STOCKING = Sprite(
+    rows=(
+        "wwwww...",
+        "wwwww...",
+        ".rrrr...",
+        ".rrrr...",
+        ".rrrr...",
+        ".rrrrr..",
+        ".rrrrrrr",
+        "..rrrrrr",
+        "...rrrr.",
+    ),
+    palette={"w": "#e6e6e6", "r": "#e62828"},
+)
+
+BELL = Sprite(
+    rows=(
+        "rr...rr",
+        ".rrgrr.",
+        "..yyy..",
+        ".yyyyy.",
+        ".yyyyy.",
+        ".yyyyy.",
+        "yyyyyyy",
+        "...o...",
+    ),
+    palette={"y": "#ffc832", "r": "#ff2828", "g": "#169a3c", "o": "#b48c1e"},
+)
+
+GINGERBREAD = Sprite(
+    rows=(
+        "..bbb..",
+        ".bwbwb.",
+        "..bbb..",
+        "bbbbbbb",
+        "b.bwb.b",
+        "..bbb..",
+        "..bwb..",
+        ".bb.bb.",
+        "bb...bb",
+    ),
+    palette={"b": "#b4641e", "w": "#f0e6dc"},
+)
+
+# Santa, head and shoulders. The hat flops to one side with its bobble hanging
+# off it, the fur band is a full-width white bar, and the beard takes up more
+# of the face than the face does -- those three are what read as Santa at
+# fifteen pixels rather than as a man in a red hat.
+SANTA = Sprite(
+    rows=(
+        ".....rrrrr.....",
+        "....rrrrrrrr...",
+        "...rrrrrrrrrr..",
+        "...rrrrrrrrrrr.",
+        "...rrrrrrrr.rrw",
+        "..wwwwwwwwww.ww",
+        "..wwwwwwwwww...",
+        "..ssssssssss...",
+        "..ssksssskss...",
+        "..spsssssssp...",
+        "..wwwwppwwww...",
+        ".wwwwwwwwwwww..",
+        ".wwwwwwwwwwww..",
+        "..wwwwwwwwww...",
+        "...wwwwwwww....",
+        ".....wwww......",
+    ),
+    palette={
+        "r": "#e62828",
+        "w": "#ececec",
+        "s": "#f5c3a0",     # face
+        "k": "#2a2a46",     # eyes
+        "p": "#ff8282",     # cheeks, and the nose under the moustache
+    },
+)
+
+
 SPRITES: dict[str, Sprite] = {
     "sweatpants": SWEATPANTS,
     "spiderweb": SPIDERWEB,
@@ -607,6 +862,19 @@ SPRITES: dict[str, Sprite] = {
     "slytherin": SLYTHERIN_BANNER,
     "ravenclaw": RAVENCLAW_BANNER,
     "hufflepuff": HUFFLEPUFF_BANNER,
+    "tree": XMAS_TREE,
+    "bigtree": BIG_TREE,
+    "holly": HOLLY,
+    "ornament": ORNAMENT,
+    "candycane": CANDY_CANE,
+    "snowflake": SNOWFLAKE,
+    "flake": SNOWFLAKE_SMALL,
+    "star": STAR,
+    "present": PRESENT,
+    "stocking": STOCKING,
+    "bell": BELL,
+    "gingerbread": GINGERBREAD,
+    "santa": SANTA,
 }
 
 # For the house scene: each house's banner and the colour its name is set in.

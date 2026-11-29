@@ -66,6 +66,10 @@ def project(tmp_path: Path) -> Path:
         "timezone": "America/Los_Angeles",
         "panel": {"width": 192},
         "carousel": {"mode": "advance", "min_advance_interval": 0},
+        # Seasonal layers off, for the same reason brightness is pinned below:
+        # a test asserting pixels would otherwise pass in September and fail
+        # in December. test_layers.py switches them back on.
+        "layers": False,
         "sources": {"todos": {"path": str(tmp_path / "data" / "todos.json")}},
         "paths": {
             "state_file": str(tmp_path / "data" / "state.json"),

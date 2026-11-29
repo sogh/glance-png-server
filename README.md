@@ -383,6 +383,22 @@ true` uses the 1st of the month instead, if that is the convention you mean.
 `within: 30` keeps it **out of the rotation** until the target is that close,
 so a countdown to autumn is not taking a slot in March to say 190.
 
+For Christmas, `motif: christmas` puts Santa on one side and a tree on the
+other, and `today_text` is what it says on the day itself:
+
+```yaml
+- scene: countdown
+  when: { season: christmas }       # the day after Thanksgiving onwards
+  params:
+    date: "12-25"
+    label: SANTA                    # "26 DAYS TO SANTA"
+    motif: christmas
+    color: red
+    gradient_to: green
+    today_text: HO HO HO
+    within: 40                      # and gone again on the 26th
+```
+
 `motif: leaves` scatters autumn leaves down both margins, and `gradient_to`
 ramps the digits from `color` to that — amber to red reads as autumn without
 needing to say so. The scatter is fixed rather than random: one that changed

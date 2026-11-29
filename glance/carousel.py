@@ -41,7 +41,7 @@ def matches_when(when: dict[str, Any], now: datetime,
     """Evaluate a channel entry's optional condition.
 
     Supported keys: months, weekdays, hours (list or {from,to}), dates
-    ("MM-DD"), from/to ("HH:MM"), mode, not_mode. An empty condition always
+    ("MM-DD"), from/to ("HH:MM"), mode, not_mode, season (christmas). An empty condition always
     matches.
     """
     if not when:
@@ -56,6 +56,15 @@ def matches_when(when: dict[str, Any], now: datetime,
 
     if "months" in when and now.month not in [int(m) for m in when["months"]]:
         return False
+
+    # A named season whose dates move, which `months` cannot say: Christmas
+    # starts the day after Thanksgiving, and Thanksgiving is a rule, not a date.
+    if "season" in when:
+        from .layers import SEASONS
+
+        wanted = _wanted(when["season"])
+        if not any(SEASONS[s](now.date()) for s in wanted if s in SEASONS):
+            return False
 
     if "weekdays" in when:
         wanted = {

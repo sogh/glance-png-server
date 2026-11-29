@@ -28,6 +28,7 @@ device ──GET /c/<channel>.png──▶ server
 | `sprites.py` | Pixel art as editable character grids. |
 | `weathericons.py` | Weather glyphs drawn from primitives. |
 | `brightness.py` | Time-of-day dimming curve. |
+| `layers.py` | Seasonal decoration laid over every finished panel. |
 | `carousel.py` | Which scene this fetch gets. |
 | `config.py` | `settings.yaml` + the editor's overlay. |
 | `runtime.py` | Composition root. Owns sources, applies dimming, hot-reloads. |
@@ -139,6 +140,15 @@ scene says so rather than drawing a zero.
 artwork loaded from a file, so no scene has to think about it. A lit pixel
 never rounds to black — that would punch holes in artwork — and a channel that
 was zero stays zero, so dimming cannot tint a pure colour.
+
+**Seasonal layers go on after the scene and before dimming.** Same reasoning
+as brightness: done once in `runtime.py`, every panel gets it and no scene has
+to know. A layer only ever draws into blank it finds -- it reads the finished
+canvas, keeps a two-pixel gap from anything lit and from the edges, and falls
+back to smaller sprites and then to single-pixel snow rather than touch the
+content. "Flat" rather than "unlit" decides where snow may fall, so a gradient
+sky takes it and the pixels beside a word do not. A scene that decorates
+itself sets `canvas.festive` and the layer stands down.
 
 **Pace is controlled by holding, not by timing.** The device decides when to
 fetch. The only lever is returning the same scene until its `dwell` expires.

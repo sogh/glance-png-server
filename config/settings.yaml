@@ -38,6 +38,14 @@ panel:
       - { at: "22:00", level: 0.45 }   # evening
       - { at: "23:30", level: 0.22 }   # night
 
+# Seasonal decoration, laid over every finished panel whatever drew it -- see
+# glance/layers.py. `christmas` runs from the day after Thanksgiving to New
+# Year's Eve and tucks a tree, holly, a candy cane or a little snow into the
+# blank each panel leaves, never over its content. `layers: false` turns every
+# layer off.
+layers:
+  christmas: true
+
 server:
   host: 0.0.0.0
   port: 8080
@@ -444,6 +452,18 @@ channels:
   main:
     - scene: holiday
       takeover: true
+    # Counting down to Santa, from the day after Thanksgiving. `within` drops
+    # it on the 26th, when the next Christmas is a year off.
+    - scene: countdown
+      when: { season: christmas }
+      params:
+        date: "12-25"
+        label: SANTA
+        motif: christmas      # Santa on one side, a tree on the other
+        color: red
+        gradient_to: green
+        today_text: HO HO HO
+        within: 40
     # Counting down to the real equinox, not to a date somebody typed. It
     # schedules itself: `within: 30` keeps it out of the rotation until the
     # target is a month off, so it is not taking a slot in March to say 190.

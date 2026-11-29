@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from . import brightness as brightness_mod
+from . import layers
 from .canvas import Canvas
 from .carousel import Carousel, Selection
 from .config import ChannelEntry, Settings, load_settings
@@ -38,6 +39,14 @@ from .sources.todos import TodoSource
 from .sources.vocabulary import Vocabulary
 
 log = logging.getLogger("glance")
+
+
+def _key(ref: str, params: dict[str, Any]) -> str:
+    """The same identity a channel entry has, for a scene rendered directly --
+    so /s/ and /c/ decorate a panel the same way."""
+    if not params:
+        return ref
+    return f"{ref}({','.join(f'{k}={params[k]}' for k in sorted(params))})"
 
 
 class GlanceApp:
@@ -375,6 +384,20 @@ class GlanceApp:
         brightness_mod.apply(rendered, level)
         return rendered
 
+    def decorate(self, rendered: Canvas, ctx: RenderContext, key: str) -> Canvas:
+        """Lay the seasonal layers over a finished render, before dimming.
+
+        Like dimming, done once here rather than in each scene, so every panel
+        gets it -- artwork included -- and no scene has to know. A layer that
+        fails is logged and skipped: a missing snowflake is no reason to lose
+        the panel.
+        """
+        try:
+            layers.apply(rendered, key, ctx.today, self.settings.raw)
+        except Exception:  # noqa: BLE001
+            log.exception("seasonal layer failed on %s", key)
+        return rendered
+
     def context(self, now: datetime | None = None,
                 width: int | None = None,
                 brightness: float | None = None) -> RenderContext:
@@ -413,7 +436,8 @@ class GlanceApp:
         if scene is None:
             return error_canvas(ctx, f"unknown scene {ref}", "404"), f"missing:{ref}"
         try:
-            return self.dim(scene.render(ctx, merged), ctx), ref
+            rendered = self.decorate(scene.render(ctx, merged), ctx, _key(ref, merged))
+            return self.dim(rendered, ctx), ref
         except Exception as exc:  # noqa: BLE001
             log.exception("scene %s failed", ref)
             return error_canvas(ctx, f"{type(exc).__name__}: {exc}", ref[:12].upper()), f"error:{ref}"
@@ -435,7 +459,9 @@ class GlanceApp:
             return canvas, None, f"fallback:{label}"
 
         try:
-            rendered = self.dim(selection.scene.render(ctx, selection.params), ctx)
+            rendered = self.decorate(selection.scene.render(ctx, selection.params),
+                                     ctx, selection.key)
+            rendered = self.dim(rendered, ctx)
             return rendered, selection, selection.key
         except Exception as exc:  # noqa: BLE001
             log.exception("scene %s failed in channel %s", selection.key, channel)

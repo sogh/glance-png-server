@@ -219,8 +219,11 @@ def _countdown_available(ctx: RenderContext, params: dict[str, Any]) -> bool:
                     help="Which half of the planet the season belongs to"),
               Param("meteorological", "bool", False,
                     help="Use the 1st of the month rather than the astronomical moment"),
-              Param("motif", "select", "none", options=["none", "leaves"],
-                    help="Decoration around the number; leaves for autumn"),
+              Param("motif", "select", "none", options=["none", "leaves", "christmas"],
+                    help="Decoration around the number; leaves for autumn, "
+                         "Santa and a tree for Christmas"),
+              Param("today_text", "text", "",
+                    help="What to say on the day itself; blank says the label"),
               Param("gradient_to", "color", None, options="@colors",
                     help="Ramp the number from `color` to this across its digits"),
               Param("within", "number", 0, minimum=0, maximum=400,
@@ -246,11 +249,16 @@ def render_countdown(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
     ramp = params.get("gradient_to")
 
     if days == 0:
-        text = label or "TODAY"
+        text = str(params.get("today_text", "") or "").upper() or label or "TODAY"
         font = get_font("5x7")
         width = font.measure(text) * 2
         if motif == "leaves":
             _leaves(c, centre(c.width, width), centre(c.width, width) + width)
+        elif motif == "christmas":
+            _christmas(c, centre(c.width, width), centre(c.width, width) + width)
+            # Red to green across "HO HO HO" passes through brown in the
+            # middle. Fine across two digits, which skip it; not across eight.
+            ramp = None
         if ramp:
             c.text_gradient(c.width // 2, 12, text, color, ramp, font, "center", 2)
         else:
@@ -271,6 +279,8 @@ def render_countdown(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
     content = max(width, get_font("3x5").measure(caption))
     if motif == "leaves":
         _leaves(c, centre(c.width, content), centre(c.width, content) + content)
+    elif motif == "christmas":
+        _christmas(c, centre(c.width, content), centre(c.width, content) + content)
 
     # A ramp needs something to ramp across: text_gradient steps per character,
     # so a single digit lands on the far end and the start colour is simply
@@ -311,6 +321,36 @@ def _leaves(c: Canvas, left_edge: int, right_edge: int) -> None:
         for x in (left_edge - out - sprite.width, right_edge + out):
             if 0 <= x and x + sprite.width <= c.width:
                 draw_sprite(c, sprite, x, y, override={"#": colour})
+
+
+# Santa on the left looking in, the tree on the right, and snow further out --
+# measured outward from the words like the leaves. Different on each side,
+# unlike the leaves: two Santas would be a crowd.
+_CHRISTMAS_LEFT = (
+    (3, 8, "santa"),
+    (22, 3, "snowflake"),
+    (34, 19, "flake"),
+    (25, 25, "star"),
+)
+_CHRISTMAS_RIGHT = (
+    (3, 4, "bigtree"),
+    (24, 18, "present"),
+    (24, 3, "flake"),
+    (36, 10, "snowflake"),
+)
+
+
+def _christmas(c: Canvas, left_edge: int, right_edge: int) -> None:
+    """Santa and a tree either side of the text; the seasonal layer stands down."""
+    for side, scatter in (("left", _CHRISTMAS_LEFT), ("right", _CHRISTMAS_RIGHT)):
+        for out, y, name in scatter:
+            sprite = SPRITES.get(name)
+            if sprite is None:
+                continue
+            x = left_edge - out - sprite.width if side == "left" else right_edge + out
+            if 0 <= x and x + sprite.width <= c.width and y + sprite.height <= c.height:
+                draw_sprite(c, sprite, x, y)
+    c.festive = True
 
 
 @register("panels", description="Test card: shows the physical 64px modules",
