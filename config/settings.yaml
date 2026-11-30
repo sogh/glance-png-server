@@ -489,6 +489,14 @@ channels:
         before: "It's"
         sprite: spiderweb
         after: season!
+    # And the same for Christmas. `season` rather than `months`, because it
+    # starts the day after Thanksgiving, which is not a fixed date.
+    - scene: sprite
+      when: { season: christmas }
+      params: { before: Merry, sprite: santa, after: Christmas! }
+    - scene: sprite
+      when: { season: christmas }
+      params: { before: Let it, sprite: snowflake, after: snow!, sprite_scale: 2 }
     - scene: agenda
       params: { count: 1 }
     - scene: reminders
