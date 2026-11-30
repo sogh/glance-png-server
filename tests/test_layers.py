@@ -20,13 +20,15 @@ TZ = ZoneInfo("America/Los_Angeles")
     (date(2026, 11, 26), False),     # Thanksgiving itself
     (date(2026, 11, 27), True),      # the day after
     (date(2026, 12, 25), True),
-    (date(2026, 12, 31), True),      # New Year's Eve
+    (date(2026, 12, 29), True),
+    (date(2026, 12, 30), False),     # New Year takes over
+    (date(2026, 12, 31), False),
     (date(2027, 1, 1), False),
     (date(2025, 11, 27), False),     # Thanksgiving 2025 was the 27th
     (date(2025, 11, 28), True),
     (date(2026, 7, 4), False),
 ])
-def test_the_season_runs_from_black_friday_to_new_years_eve(day, inside):
+def test_christmas_runs_from_black_friday_to_the_29th(day, inside):
     assert layers.christmas_season(day) is inside
 
 
@@ -102,17 +104,61 @@ def test_a_scene_that_dressed_itself_is_left_alone():
     assert list(c.image.getdata()) == before
 
 
+@pytest.mark.parametrize("day, inside", [
+    (date(2026, 12, 29), False),
+    (date(2026, 12, 30), True),
+    (date(2026, 12, 31), True),
+    (date(2027, 1, 1), True),        # New Year's Day
+    (date(2027, 1, 2), False),
+    (date(2026, 6, 30), False),
+])
+def test_new_year_runs_from_the_30th_through_new_years_day(day, inside):
+    assert layers.new_year_season(day) is inside
+
+
+def test_the_seasons_never_overlap_and_leave_no_gap():
+    """Every day from Black Friday to New Year's Day has exactly one theme."""
+    from datetime import timedelta
+    day = date(2026, 11, 27)
+    while day <= date(2027, 1, 1):
+        assert layers.christmas_season(day) + layers.new_year_season(day) == 1, day
+        day += timedelta(days=1)
+
+
+def test_new_year_has_confetti_not_snow():
+    c = Canvas(192)
+    for y in range(32):
+        c.fill_rect(0, y, 192, 1, (20, 30, 90 + y * 3))
+    assert layers.new_year(c, "sky", date(2026, 12, 31)) == "confetti"
+    colours = set(c.image.getdata())
+    assert any(p in colours for p in layers.CONFETTI)
+
+
+@pytest.mark.parametrize("day", [date(2026, 12, 30), date(2027, 1, 1)])
+def test_new_year_never_draws_over_content(day):
+    c = _panel((70, 6, 52, 20))
+    before = list(c.image.getdata())
+    layers.new_year(c, "word", day)
+    after = list(c.image.getdata())
+    assert all(after[i] == p for i, p in enumerate(before) if max(p) >= layers.DARK)
+
+
 def test_layers_can_be_switched_off():
-    assert layers.enabled({}) == {"christmas": True}
-    assert layers.enabled({"layers": False}) == {"christmas": False}
-    assert layers.enabled({"layers": True}) == {"christmas": True}
-    assert layers.enabled({"layers": {"christmas": False}}) == {"christmas": False}
+    on = {"christmas": True, "newyear": True}
+    off = {"christmas": False, "newyear": False}
+    assert layers.enabled({}) == on
+    assert layers.enabled({"layers": False}) == off
+    assert layers.enabled({"layers": True}) == on
+    assert layers.enabled({"layers": {"christmas": False}}) == {"christmas": False,
+                                                                "newyear": True}
 
 
 def test_season_in_a_when_condition():
     when = {"season": "christmas"}
     assert matches_when(when, datetime(2026, 12, 2, 9, 0, tzinfo=TZ))
     assert not matches_when(when, datetime(2026, 11, 20, 9, 0, tzinfo=TZ))
+    assert not matches_when(when, datetime(2026, 12, 30, 9, 0, tzinfo=TZ))
+    assert matches_when({"season": "newyear"}, datetime(2026, 12, 30, 9, 0, tzinfo=TZ))
 
 
 @pytest.fixture
@@ -166,3 +212,25 @@ def test_a_narrow_tableau_keeps_its_middle(festive_app):
     # The Santa hat is the middle of the default arrangement and survives.
     fold = (0x9c, 0x14, 0x14)        # the hat's darker red; nothing else uses it
     assert fold in set(canvas.image.getdata())
+
+
+def test_the_new_year_countdown_names_the_year(festive_app):
+    """{year} draws exactly what typing the year out would."""
+    templated = {"date": "01-01", "label": "{year}", "motif": "newyear",
+                 "today_text": "HAPPY {year}"}
+    literal = {"date": "01-01", "label": "2027", "motif": "newyear",
+               "today_text": "HAPPY 2027"}
+    for when in (datetime(2026, 12, 31, 9, 0, tzinfo=TZ), datetime(2027, 1, 1, 9, 0, tzinfo=TZ)):
+        ctx = festive_app.context(when)
+        a, _ = festive_app.render_scene("countdown", templated, ctx)
+        b, _ = festive_app.render_scene("countdown", literal, ctx)
+        assert list(a.image.getdata()) == list(b.image.getdata())
+        assert a.festive
+
+
+def test_a_tableau_can_hang_sprites_from_the_top(festive_app):
+    ctx = festive_app.context(datetime(2026, 9, 5, 12, 0, tzinfo=TZ))
+    canvas, _ = festive_app.render_scene("tableau", {"sprites": "firework^,champagne"}, ctx)
+    lit = [y for y in range(32) for x in range(192) if max(canvas.image.getpixel((x, y))) >= 24]
+    assert min(lit) <= 2, "the firework hangs at the top"
+    assert max(lit) == 31, "the glass stands on the floor"

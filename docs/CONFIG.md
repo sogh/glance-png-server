@@ -71,7 +71,8 @@ before dimming -- so every scene gets it, artwork included, without knowing.
 
 ```yaml
 layers:
-  christmas: true           # the day after Thanksgiving to New Year's Eve
+  christmas: true           # the day after Thanksgiving to 29 December
+  newyear: true             # 30 December through New Year's Day
 ```
 
 Everything is on by default. `layers: false` switches them all off; a single
@@ -87,6 +88,11 @@ Which sprites a panel gets is fixed for the day and changes overnight, so
 nothing flickers between fetches. A scene that has dressed itself -- the
 countdown with `motif: christmas` -- is left alone, and the `tableau` scene
 only gets the snow.
+
+**`newyear`** takes over on the 30th and works the same way with fireworks,
+champagne, a party hat and a clock at midnight, and confetti where the
+Christmas layer would snow. The two never overlap: the 29th is the last day
+of one and the 30th the first of the other.
 
 ## `server`
 
@@ -305,7 +311,7 @@ channels:
 | `static` | Shorthand for `scene: static:<name>`. |
 | `params` | Scene parameters. Unrecognised top-level keys are treated as params too. |
 | `takeover` | Pre-empts the rotation while available, without disturbing where the rotation had got to. |
-| `when` | `months`, `weekdays`, `hours` (list or `{from,to}`, wrapping midnight), `dates` (`"MM-DD"`), `from`/`to` (`"HH:MM"`), `mode`, `not_mode`, `season` (`christmas`: the day after Thanksgiving to New Year's Eve). |
+| `when` | `months`, `weekdays`, `hours` (list or `{from,to}`, wrapping midnight), `dates` (`"MM-DD"`), `from`/`to` (`"HH:MM"`), `mode`, `not_mode`, `season` (`christmas`: the day after Thanksgiving to 29 December; `newyear`: 30 December through New Year's Day). |
 | `dwell` | Seconds to hold before advancing. The only way to control pace — the device's refresh interval is not ours to set. |
 | `enabled` | `false` parks an entry without deleting it. |
 

@@ -39,12 +39,14 @@ panel:
       - { at: "23:30", level: 0.22 }   # night
 
 # Seasonal decoration, laid over every finished panel whatever drew it -- see
-# glance/layers.py. `christmas` runs from the day after Thanksgiving to New
-# Year's Eve and tucks a tree, holly, a candy cane or a little snow into the
-# blank each panel leaves, never over its content. `layers: false` turns every
-# layer off.
+# glance/layers.py. `christmas` runs from the day after Thanksgiving to the
+# 29th of December and tucks a tree, holly, a candy cane or a little snow into
+# the blank each panel leaves, never over its content. `newyear` takes over on
+# the 30th through New Year's Day with fireworks, champagne and confetti.
+# `layers: false` turns every layer off.
 layers:
   christmas: true
+  newyear: true
 
 server:
   host: 0.0.0.0
@@ -489,6 +491,28 @@ channels:
         before: "It's"
         sprite: spiderweb
         after: season!
+    # New Year, from the 30th: the Christmas entries above and below drop out
+    # by themselves the same day. {year} is the year being counted to.
+    - scene: countdown
+      when: { season: newyear }
+      params:
+        date: "01-01"
+        label: "{year}"             # "2 DAYS TO 2027"
+        motif: newyear
+        color: amber
+        gradient_to: magenta
+        today_text: "HAPPY {year}"
+        within: 3
+    - scene: tableau
+      when: { season: newyear }
+      params:
+        sprites: "champagne,firework^,partyhat,firework-pink^,midnight,firework-blue^,bottle,firework^,champagne"
+    - scene: sprite
+      when: { season: newyear }
+      params: { before: Happy, sprite: partyhat, after: New Year! }
+    - scene: sprite
+      when: { season: newyear }
+      params: { before: Pop the, sprite: bottle, after: bubbly! }
     # And the same for Christmas. `season` rather than `months`, because it
     # starts the day after Thanksgiving, which is not a fixed date.
     - scene: sprite

@@ -41,7 +41,7 @@ def matches_when(when: dict[str, Any], now: datetime,
     """Evaluate a channel entry's optional condition.
 
     Supported keys: months, weekdays, hours (list or {from,to}), dates
-    ("MM-DD"), from/to ("HH:MM"), mode, not_mode, season (christmas). An empty condition always
+    ("MM-DD"), from/to ("HH:MM"), mode, not_mode, season (christmas, newyear). An empty condition always
     matches.
     """
     if not when:

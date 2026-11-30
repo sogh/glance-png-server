@@ -182,11 +182,11 @@ Days remaining until a date or a season
 | `season` | select | — | Count to the real equinox or solstice instead of a date. One of: ``, `spring`, `summer`, `autumn`, `fall`, `winter`. |
 | `hemisphere` | select | `north` | Which half of the planet the season belongs to. One of: `north`, `south`. |
 | `meteorological` | bool | `false` | Use the 1st of the month rather than the astronomical moment. |
-| `motif` | select | `none` | Decoration around the number; leaves for autumn, Santa and a tree for Christmas. One of: `none`, `leaves`, `christmas`. |
+| `motif` | select | `none` | Decoration around the number; leaves for autumn, Santa and a tree for Christmas, fireworks for New Year. One of: `none`, `leaves`, `christmas`, `newyear`. |
 | `today_text` | text | — | What to say on the day itself; blank says the label. |
 | `gradient_to` | color | — | Ramp the number from `color` to this across its digits. One of: any palette colour or `#rrggbb`. |
 | `within` | number | `0` | Only appear when the target is this many days off; 0 shows it always. (min 0, max 400) |
-| `label` | text | — | What it is counting to. |
+| `label` | text | — | What it is counting to; {year} is the target's year. |
 | `color` | color | `amber` | One of: any palette colour or `#rrggbb`. |
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 
@@ -388,7 +388,7 @@ Several sprites standing in a row on a common floor
 
 | Param | Type | Default | Means |
 |---|---|---|---|
-| `sprites` | text | `tree,gift,bigtree,present,santahat,tallgift,bigtree,present,tree` | Comma-separated sprite names, left to right. |
+| `sprites` | text | `tree,gift,bigtree,present,santahat,tallgift,bigtree,present,tree` | Comma-separated sprite names, left to right; end one with ^ to hang it from the top. |
 | `ground` | color | — | A strip of ground for them to stand on; blank for none. One of: any palette colour or `#rrggbb`. |
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 

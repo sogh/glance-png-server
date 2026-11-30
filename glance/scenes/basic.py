@@ -219,9 +219,9 @@ def _countdown_available(ctx: RenderContext, params: dict[str, Any]) -> bool:
                     help="Which half of the planet the season belongs to"),
               Param("meteorological", "bool", False,
                     help="Use the 1st of the month rather than the astronomical moment"),
-              Param("motif", "select", "none", options=["none", "leaves", "christmas"],
+              Param("motif", "select", "none", options=["none", "leaves", "christmas", "newyear"],
                     help="Decoration around the number; leaves for autumn, "
-                         "Santa and a tree for Christmas"),
+                         "Santa and a tree for Christmas, fireworks for New Year"),
               Param("today_text", "text", "",
                     help="What to say on the day itself; blank says the label"),
               Param("gradient_to", "color", None, options="@colors",
@@ -229,7 +229,8 @@ def _countdown_available(ctx: RenderContext, params: dict[str, Any]) -> bool:
               Param("within", "number", 0, minimum=0, maximum=400,
                     help="Only appear when the target is this many days off; "
                          "0 shows it always"),
-              Param("label", "text", "", help="What it is counting to"),
+              Param("label", "text", "",
+                    help="What it is counting to; {year} is the target's year"),
               Param("color", "color", "amber", options="@colors"),
               Param("background", "color", "black", options="@colors"),
           ])
@@ -242,14 +243,18 @@ def render_countdown(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
         return c
 
     days, default_label = found
-    label = str(params.get("label", "") or default_label).upper()
+    # {year} is the target's year, so "DAYS TO {year}" says 2027 this time and
+    # 2028 the next without anyone editing it.
+    year = str((ctx.today + timedelta(days=days)).year)
+    label = str(params.get("label", "") or default_label).replace("{year}", year).upper()
     color = params.get("color", "amber")
 
     motif = str(params.get("motif", "none"))
     ramp = params.get("gradient_to")
 
     if days == 0:
-        text = str(params.get("today_text", "") or "").upper() or label or "TODAY"
+        today_text = str(params.get("today_text", "") or "").replace("{year}", year)
+        text = today_text.upper() or label or "TODAY"
         font = get_font("5x7")
         width = font.measure(text) * 2
         if motif == "leaves":
@@ -259,6 +264,8 @@ def render_countdown(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
             # Red to green across "HO HO HO" passes through brown in the
             # middle. Fine across two digits, which skip it; not across eight.
             ramp = None
+        elif motif == "newyear":
+            _new_year(c, centre(c.width, width), centre(c.width, width) + width)
         if ramp:
             c.text_gradient(c.width // 2, 12, text, color, ramp, font, "center", 2)
         else:
@@ -281,6 +288,8 @@ def render_countdown(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
         _leaves(c, centre(c.width, content), centre(c.width, content) + content)
     elif motif == "christmas":
         _christmas(c, centre(c.width, content), centre(c.width, content) + content)
+    elif motif == "newyear":
+        _new_year(c, centre(c.width, content), centre(c.width, content) + content)
 
     # A ramp needs something to ramp across: text_gradient steps per character,
     # so a single digit lands on the far end and the start colour is simply
@@ -340,9 +349,34 @@ _CHRISTMAS_RIGHT = (
 )
 
 
+# A glass and the bottle beside the words, fireworks going off further out.
+_NEW_YEAR_LEFT = (
+    (3, 12, "champagne"),
+    (12, 1, "firework"),
+    (28, 15, "firework-blue"),
+    (44, 4, "spark"),
+)
+_NEW_YEAR_RIGHT = (
+    (3, 10, "bottle"),
+    (12, 2, "firework-pink"),
+    (28, 16, "firework"),
+    (44, 22, "spark"),
+)
+
+
 def _christmas(c: Canvas, left_edge: int, right_edge: int) -> None:
     """Santa and a tree either side of the text; the seasonal layer stands down."""
-    for side, scatter in (("left", _CHRISTMAS_LEFT), ("right", _CHRISTMAS_RIGHT)):
+    _flank(c, left_edge, right_edge, _CHRISTMAS_LEFT, _CHRISTMAS_RIGHT)
+
+
+def _new_year(c: Canvas, left_edge: int, right_edge: int) -> None:
+    """Champagne and fireworks either side of the text."""
+    _flank(c, left_edge, right_edge, _NEW_YEAR_LEFT, _NEW_YEAR_RIGHT)
+
+
+def _flank(c: Canvas, left_edge: int, right_edge: int, left, right) -> None:
+    """Sprites placed outward from each edge of the words."""
+    for side, scatter in (("left", left), ("right", right)):
         for out, y, name in scatter:
             sprite = SPRITES.get(name)
             if sprite is None:

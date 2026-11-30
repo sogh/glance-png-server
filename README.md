@@ -402,6 +402,18 @@ other, and `today_text` is what it says on the day itself:
 The `tableau` scene is the matching set piece: trees with presents under them
 and a Santa hat in the middle, all standing on one floor. `sprites` takes any
 comma-separated list instead, and `ground` draws a strip for them to stand on.
+A name ending in `^` hangs from the top instead -- fireworks over a party.
+
+For New Year, `motif: newyear` sets champagne and fireworks around the
+number, and `{year}` in `label` or `today_text` is the year being counted to,
+so it never needs editing:
+
+```yaml
+- scene: countdown
+  when: { season: newyear }         # 30 December through New Year's Day
+  params: { date: "01-01", label: "{year}", motif: newyear,
+            color: amber, gradient_to: magenta, today_text: "HAPPY {year}" }
+```
 
 `motif: leaves` scatters autumn leaves down both margins, and `gradient_to`
 ramps the digits from `color` to that — amber to red reads as autumn without

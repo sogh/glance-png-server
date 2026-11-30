@@ -908,6 +908,121 @@ TALL_GIFT = Sprite(
 )
 
 
+# --- New Year ----------------------------------------------------------------
+
+def _burst(radius: int, inner: int = 2, sparks: bool = True) -> tuple[str, ...]:
+    """A firework: eight spokes from an open centre, brighter at the tips,
+    and a lone spark out between each pair.
+
+    Computed, like the web: a burst is geometry, and the diagonals wobble
+    when typed. The open centre matters for the same reason the web's hub
+    does -- carried all the way in, the spokes merge into a blob and it reads
+    as a flower. The sparks sit out at the rim, not part way along: part way,
+    they fill the gaps and the burst turns to a checkerboard.
+    """
+    size = radius * 2 + 1
+    grid = [["."] * size for _ in range(size)]
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+        reach = radius if dx == 0 or dy == 0 else round(radius * 0.72)
+        for r in range(inner, reach + 1):
+            grid[radius + dy * r][radius + dx * r] = "b" if r == reach else "a"
+    if sparks:
+        import math
+        for k in range(8):
+            angle = math.pi / 8 + k * math.pi / 4
+            x = radius + round(math.cos(angle) * (radius - 0.6))
+            y = radius + round(math.sin(angle) * (radius - 0.6))
+            grid[y][x] = "b"
+    return tuple("".join(row) for row in grid)
+
+
+_BURST = _burst(6)
+_BURST_SMALL = _burst(3, inner=1, sparks=False)
+
+FIREWORK = Sprite(rows=_BURST, palette={"a": "#ffa01e", "b": "#ffe678"})
+FIREWORK_PINK = Sprite(rows=_BURST, palette={"a": "#ff3ca0", "b": "#ffb4dc"})
+FIREWORK_BLUE = Sprite(rows=_BURST, palette={"a": "#3c8cff", "b": "#b4e6ff"})
+SPARK = Sprite(rows=_BURST_SMALL, palette={"a": "#ffc832", "b": "#fff0b4"})
+GLINT = Sprite(rows=(".b.", "bab", ".b."), palette={"a": "#ffc832", "b": "#fff0b4"})
+
+# A champagne flute. The bubbles are what say champagne rather than beer; the
+# long stem is what says flute rather than tumbler.
+CHAMPAGNE = Sprite(
+    rows=(
+        "s...s",
+        "s.w.s",
+        "syyws",
+        "sywys",
+        "syyys",
+        ".sys.",
+        "..s..",
+        "..s..",
+        "..s..",
+        ".sss.",
+    ),
+    palette={"s": "#b4c8dc", "y": "#ffd23c", "w": "#fff8dc"},
+)
+
+# The bottle, cork just out with the foam coming after it.
+CHAMPAGNE_BOTTLE = Sprite(
+    rows=(
+        "..c...",
+        "..c...",
+        ".w.w..",
+        "..ww..",
+        "..gg..",
+        "..gg..",
+        ".gggg.",
+        "gggggg",
+        "gGgggg",
+        "gGLLgg",
+        "gGLLgg",
+        "gGgggg",
+        "gggggg",
+        "gggggg",
+    ),
+    palette={"c": "#c8a064", "w": "#f0f0f0", "g": "#1e7846",
+             "G": "#3caa6e", "L": "#ffd23c"},
+)
+
+# A party hat: a striped cone with a bobble. The stripes run across, so the
+# cone is clearly a cone and not a triangle of one colour.
+PARTY_HAT = Sprite(
+    rows=(
+        "...yy...",
+        "...yy...",
+        "...mm...",
+        "...pp...",
+        "..mmmm..",
+        "..pppp..",
+        ".mmmmmm.",
+        ".pppppp.",
+        "mmmmmmmm",
+        "yyyyyyyy",
+    ),
+    palette={"y": "#ffd23c", "m": "#ff3ca0", "p": "#a050ff"},
+)
+
+# Midnight: both hands straight up, which is the only time they overlap
+# exactly. A clock face at any other time is just a clock.
+MIDNIGHT = Sprite(
+    rows=(
+        "...wwwww...",
+        "..w..h..w..",
+        ".w...h...w.",
+        "w....h....w",
+        "w.y..h..y.w",
+        "w....o....w",
+        "w.........w",
+        "w.y.....y.w",
+        ".w.......w.",
+        "..w..y..w..",
+        "...wwwww...",
+    ),
+    palette={"w": "#ffd23c", "h": "#f0f0f0", "o": "#ff3ca0", "y": "#a08c50"},
+)
+
+
 SPRITES: dict[str, Sprite] = {
     "sweatpants": SWEATPANTS,
     "spiderweb": SPIDERWEB,
@@ -941,6 +1056,15 @@ SPRITES: dict[str, Sprite] = {
     "santahat": SANTA_HAT,
     "gift": GIFT,
     "tallgift": TALL_GIFT,
+    "firework": FIREWORK,
+    "firework-pink": FIREWORK_PINK,
+    "firework-blue": FIREWORK_BLUE,
+    "spark": SPARK,
+    "glint": GLINT,
+    "champagne": CHAMPAGNE,
+    "bottle": CHAMPAGNE_BOTTLE,
+    "partyhat": PARTY_HAT,
+    "midnight": MIDNIGHT,
 }
 
 # For the house scene: each house's banner and the colour its name is set in.

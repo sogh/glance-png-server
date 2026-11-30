@@ -30,7 +30,7 @@ class Canvas:
     background: RGB = (0, 0, 0)
     # Set by a scene that has already dressed itself for the season, so the
     # seasonal layer (layers.py) leaves it alone rather than piling on.
-    # "snow" lets the layer add falling snow and nothing else.
+    # "ambient" lets the layer add its snow or confetti and nothing else.
     festive: bool | str = False
 
     def __post_init__(self) -> None:

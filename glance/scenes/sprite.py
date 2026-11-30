@@ -187,12 +187,17 @@ def _great_hall(c: Canvas, candles: bool) -> None:
 
 # Trees with presents under them and a Santa hat in the middle.
 CHRISTMAS_TABLEAU = "tree,gift,bigtree,present,santahat,tallgift,bigtree,present,tree"
+# Glasses, hats and a clock at midnight on the floor; fireworks going off over
+# them, hung from the top with ^.
+NEW_YEAR_TABLEAU = ("champagne,firework^,partyhat,firework-pink^,midnight,"
+                    "firework-blue^,bottle,firework^,champagne")
 
 
 @register("tableau", description="Several sprites standing in a row on a common floor",
           params=[
               Param("sprites", "text", CHRISTMAS_TABLEAU,
-                    help="Comma-separated sprite names, left to right"),
+                    help="Comma-separated sprite names, left to right; "
+                         "end one with ^ to hang it from the top"),
               Param("ground", "color", None, options="@colors",
                     help="A strip of ground for them to stand on; blank for none"),
               Param("background", "color", "black", options="@colors"),
@@ -209,7 +214,11 @@ def render_tableau(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
     c = ctx.canvas()
     c.clear(params.get("background", "black"))
     names = [n.strip() for n in str(params.get("sprites") or CHRISTMAS_TABLEAU).split(",") if n.strip()]
-    sprites = [s for s in (get_sprite(n) for n in names) if s is not None]
+    # (sprite, hung): a name ending in ^ hangs from the top rather than
+    # standing on the floor -- fireworks over a party, not on the table.
+    placed = [(get_sprite(n.rstrip("^")), n.endswith("^")) for n in names]
+    sprites = [s for s, _ in placed if s is not None]
+    hung = [h for s, h in placed if s is not None]
     if not sprites:
         c.centered("no sprites", "red", "3x5")
         return c
@@ -224,15 +233,17 @@ def render_tableau(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
     while len(sprites) > 1 and (sum(s.width for s in sprites)
                                 + min_gap * (len(sprites) - 1) > room):
         # Drop from whichever end is longer, keeping the middle.
-        sprites.pop(0 if len(sprites) % 2 == 0 else -1)
+        end = 0 if len(sprites) % 2 == 0 else -1
+        sprites.pop(end)
+        hung.pop(end)
 
     total = sum(s.width for s in sprites)
     gap = (room - total) // max(1, len(sprites) - 1) if len(sprites) > 1 else 0
     gap = min(gap, 14)                      # past this they stop being a group
     x = centre(c.width, total + gap * (len(sprites) - 1))
-    for sprite in sprites:
-        draw_sprite(c, sprite, x, max(0, floor - sprite.height))
+    for sprite, up in zip(sprites, hung):
+        draw_sprite(c, sprite, x, 1 if up else max(0, floor - sprite.height))
         x += sprite.width + gap
     # It is a picture already; the seasonal layer may snow on it, no more.
-    c.festive = "snow"
+    c.festive = "ambient"
     return c

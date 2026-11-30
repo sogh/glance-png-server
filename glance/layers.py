@@ -4,9 +4,10 @@ A layer runs after the scene and before dimming, so it sees the panel exactly
 as the scene left it and every scene gets it without knowing it exists --
 including artwork loaded from a file.
 
-There is one so far, for Christmas: from the day after Thanksgiving to New
-Year's Eve, every panel gets something festive tucked into whatever blank it
-has. The scene's own content is never drawn over. That is the whole design
+There are two, one after the other: Christmas from the day after
+Thanksgiving to the 29th of December, then New Year from the 30th through
+New Year's Day. Either way, every panel gets something festive tucked into
+whatever blank it has. The scene's own content is never drawn over. That is the whole design
 problem, because panels differ wildly in how much room they leave:
 
   * a pair of sprites either side of the content, where there is space for
@@ -14,8 +15,9 @@ problem, because panels differ wildly in how much room they leave:
     the words rather than sitting out at the margins;
   * one sprite in the largest gap, when the sides are full but the middle
     has a hole in it;
-  * a light snowfall otherwise, a pixel at a time into whatever is smooth
-    and empty -- the black between calendar columns, or the open sky.
+  * a light scatter otherwise, a pixel at a time into whatever is smooth
+    and empty -- the black between calendar columns, or the open sky. Snow
+    for Christmas, confetti for New Year.
 
 Which sprites a panel gets depends on the scene and the day, so the panels
 differ from one another and change overnight, but the same panel looks the
@@ -48,10 +50,21 @@ EDGE = 2
 THANKSGIVING_WEEKDAY = 3      # Thursday, in date.weekday()
 
 
+# The day New Year takes over from Christmas. Close enough to the night that
+# it is what everyone is looking forward to; far enough off for the panels to
+# have a couple of days of it.
+NEW_YEAR_FROM = (12, 30)
+
+
 def christmas_season(day: date) -> bool:
-    """The day after Thanksgiving through New Year's Eve, inclusive."""
+    """The day after Thanksgiving through the 29th of December, inclusive."""
     thanksgiving = nth_weekday(day.year, 11, THANKSGIVING_WEEKDAY, 4)
-    return thanksgiving < day <= date(day.year, 12, 31)
+    return thanksgiving < day < date(day.year, *NEW_YEAR_FROM)
+
+
+def new_year_season(day: date) -> bool:
+    """The 30th of December through New Year's Day, inclusive."""
+    return day >= date(day.year, *NEW_YEAR_FROM) or (day.month, day.day) == (1, 1)
 
 
 def mirrored(sprite: Sprite) -> Sprite:
@@ -146,10 +159,23 @@ KITS: tuple[Kit, ...] = (
 )
 
 
-def pick_kit(key: str, day: date) -> Kit:
+_NY_SMALL = ("spark", "glint")
+
+NEW_YEAR_KITS: tuple[Kit, ...] = (
+    Kit(("firework",) + _NY_SMALL, ("firework-pink",) + _NY_SMALL, mirror_right=False),
+    Kit(("firework-blue",) + _NY_SMALL, ("firework",) + _NY_SMALL, mirror_right=False),
+    Kit(("champagne",) + _NY_SMALL, ("champagne",) + _NY_SMALL),
+    Kit(("bottle",) + _NY_SMALL, ("champagne",) + _NY_SMALL, mirror_right=False),
+    Kit(("partyhat",) + _NY_SMALL, ("partyhat",) + _NY_SMALL, mirror_right=False),
+    Kit(("midnight",) + _NY_SMALL, ("champagne",) + _NY_SMALL, mirror_right=False),
+    Kit(("partyhat",) + _NY_SMALL, ("bottle",) + _NY_SMALL),
+)
+
+
+def pick_kit(key: str, day: date, kits: tuple[Kit, ...] = KITS) -> Kit:
     """Fixed for a panel for a day; different between panels and between days."""
     seed = zlib.crc32(f"{key}|{day.isoformat()}".encode())
-    return KITS[seed % len(KITS)]
+    return kits[seed % len(kits)]
 
 
 def _rows_by_centre(height: int, sprite_h: int, centre: float) -> list[int]:
@@ -296,14 +322,25 @@ def _smooth(occ: Occupancy, x: int, y: int, radius: int = 2) -> bool:
     return True
 
 
-# Spacing of the snowfall grid; each cell gets one flake at a fixed jitter.
+# Spacing of the scatter grid; each cell gets one pixel at a fixed jitter.
 _CELL_W, _CELL_H = 9, 6
 _FLAKE = (225, 232, 245)
 _FLAKE_DIM = (140, 150, 170)
+SNOW = (_FLAKE, _FLAKE, _FLAKE_DIM)
+CONFETTI = ((255, 210, 60), (255, 60, 160), (70, 200, 255), (150, 240, 40), (170, 90, 255))
 
 
 def snowfall(canvas: Canvas, occ: Occupancy, key: str) -> int:
     """A light, fixed scatter of single-pixel flakes on whatever is flat."""
+    return scatter(canvas, occ, key, SNOW)
+
+
+def confetti(canvas: Canvas, occ: Occupancy, key: str) -> int:
+    """The same scatter in party colours."""
+    return scatter(canvas, occ, key, CONFETTI)
+
+
+def scatter(canvas: Canvas, occ: Occupancy, key: str, colours) -> int:
     drawn = 0
     seed = zlib.crc32(key.encode())
     for cy in range(0, canvas.height, _CELL_H):
@@ -315,7 +352,7 @@ def snowfall(canvas: Canvas, occ: Occupancy, key: str) -> int:
                 continue
             if not _smooth(occ, x, y):
                 continue
-            canvas.pixel(x, y, _FLAKE if (seed >> 16) % 3 else _FLAKE_DIM)
+            canvas.pixel(x, y, colours[(seed >> 16) % len(colours)])
             drawn += 1
     return drawn
 
@@ -323,27 +360,50 @@ def snowfall(canvas: Canvas, occ: Occupancy, key: str) -> int:
 # --- the layer ---------------------------------------------------------------
 
 
-def christmas(canvas: Canvas, key: str, day: date) -> str:
+@dataclass(frozen=True)
+class Theme:
+    kits: tuple[Kit, ...]
+    ambient: Any                    # (canvas, occ, key) -> pixels drawn
+    ambient_name: str
+
+
+THEMES = {
+    "christmas": Theme(KITS, snowfall, "snow"),
+    "newyear": Theme(NEW_YEAR_KITS, confetti, "confetti"),
+}
+
+
+def decorate(theme: Theme, canvas: Canvas, key: str, day: date) -> str:
     """Decorate one finished panel. Returns what it did, for tests and logs."""
     festive = getattr(canvas, "festive", False)
-    if festive == "snow":
-        # Already a Christmas picture: more trees would crowd it, but snow
-        # falling over it is the one thing it cannot draw for itself.
-        return "snow" if snowfall(canvas, Occupancy(canvas), key) else "own"
+    if festive == "ambient":
+        # Already a seasonal picture: more sprites would crowd it, but snow
+        # or confetti falling over it is the one thing it does not draw.
+        drawn = theme.ambient(canvas, Occupancy(canvas), key)
+        return theme.ambient_name if drawn else "own"
     if festive:
         return "own"                  # the scene already dressed itself
     occ = Occupancy(canvas)
-    if place_sprites(canvas, occ, pick_kit(key, day)):
+    if place_sprites(canvas, occ, pick_kit(key, day, theme.kits)):
         return "sprites"
-    if snowfall(canvas, occ, key):
-        return "snow"
+    if theme.ambient(canvas, occ, key):
+        return theme.ambient_name
     return "none"
 
 
-LAYERS = {"christmas": (christmas_season, christmas)}
+def christmas(canvas: Canvas, key: str, day: date) -> str:
+    return decorate(THEMES["christmas"], canvas, key, day)
+
+
+def new_year(canvas: Canvas, key: str, day: date) -> str:
+    return decorate(THEMES["newyear"], canvas, key, day)
+
+
+LAYERS = {"christmas": (christmas_season, christmas),
+          "newyear": (new_year_season, new_year)}
 
 # For `when: {season: ...}` on a channel entry.
-SEASONS = {"christmas": christmas_season}
+SEASONS = {"christmas": christmas_season, "newyear": new_year_season}
 
 
 def enabled(settings_raw: dict[str, Any]) -> dict[str, bool]:
