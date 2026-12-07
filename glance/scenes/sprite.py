@@ -10,7 +10,7 @@ from typing import Any
 from ..canvas import Canvas
 from ..fonts import get_font
 from ..layout import MARGIN, centre
-from ..sprites import HOUSES, SPRITES, draw_sprite, get_sprite
+from ..sprites import BB_GUN, HOUSES, LEG_LAMP, SPRITES, draw_sprite, get_sprite
 from .base import Param, RenderContext, register
 
 
@@ -191,6 +191,85 @@ CHRISTMAS_TABLEAU = "tree,gift,bigtree,present,santahat,tallgift,bigtree,present
 # them, hung from the top with ^.
 NEW_YEAR_TABLEAU = ("champagne,firework^,partyhat,firework-pink^,midnight,"
                     "firework-blue^,bottle,firework^,champagne")
+
+
+# Two lines each, so they fit between the lamp and the gun at a readable size.
+CHRISTMAS_STORY_QUOTES: dict[str, tuple[str, str]] = {
+    "eye": ("YOU'LL SHOOT", "YOUR EYE OUT!"),
+    "fragile": ("FRA-GEE-LAY", "IT MUST BE ITALIAN"),
+    "award": ("IT'S A", "MAJOR AWARD!"),
+    "fudge": ("OH...", "FUDGE!"),
+    "ovaltine": ("BE SURE TO DRINK", "YOUR OVALTINE"),
+    "dare": ("I TRIPLE-DOG", "DARE YOU"),
+    "bunny": ("HE LOOKS LIKE A", "PINK NIGHTMARE"),
+}
+
+
+@register("christmas-story", description="A Christmas Story: the leg lamp, the Red Ryder, a line",
+          params=[
+              Param("quote", "select", "rotate", options=["rotate", *CHRISTMAS_STORY_QUOTES],
+                    help="Which line; rotate changes it every minute"),
+              Param("text", "text", "",
+                    help="Your own words instead; a | splits them over two lines"),
+              Param("background", "color", "black", options="@colors"),
+          ])
+def render_christmas_story(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
+    """The leg lamp at the left, the Red Ryder at the right, a line between.
+
+    Both stand on the same floor, like the tableau, so they read as a front
+    room rather than two stickers. On a narrower panel the gun goes first and
+    then the words: the lamp alone still says which film.
+    """
+    c = ctx.canvas()
+    c.clear(params.get("background", "black"))
+    lines = _story_lines(ctx, params)
+    font = get_font("5x7")
+    margin, gap = 2, 4
+    floor = c.height - 2
+
+    lamp_x = margin
+    gun_x = c.width - margin - BB_GUN.width
+    room = gun_x - gap - (lamp_x + LEG_LAMP.width + gap)
+    widest = max(font.measure(line) for line in lines)
+    if widest > room:
+        # No room for the gun as well: lamp and words.
+        gun_x = None
+        room = c.width - margin - (lamp_x + LEG_LAMP.width + gap)
+    if widest > room:
+        # No room for words either (a single module): the lamp, centred.
+        draw_sprite(c, LEG_LAMP, (c.width - LEG_LAMP.width) // 2, floor - LEG_LAMP.height)
+        c.festive = "ambient"
+        return c
+
+    draw_sprite(c, LEG_LAMP, lamp_x, floor - LEG_LAMP.height)
+    if gun_x is not None:
+        draw_sprite(c, BB_GUN, gun_x, floor - BB_GUN.height)
+
+    left = lamp_x + LEG_LAMP.width + gap
+    leading = 3
+    scale = 2 if (widest * 2 <= room
+                  and len(lines) * font.height * 2 + leading <= c.height - 2) else 1
+    block = len(lines) * font.height * scale + leading * (len(lines) - 1)
+    y = (c.height - block) // 2
+    colors = ("#ffd98a", "#e04030")     # the lamp's glow, then Red Ryder red
+    for i, line in enumerate(lines):
+        x = left + (room - font.measure(line) * scale) // 2
+        c.text(x, y, line, colors[i % 2], font, "left", None, scale)
+        y += font.height * scale + leading
+    c.festive = "ambient"
+    return c
+
+
+def _story_lines(ctx: RenderContext, params: dict[str, Any]) -> list[str]:
+    custom = str(params.get("text") or "").strip()
+    if custom:
+        return [part.strip() for part in custom.split("|") if part.strip()][:2] or [custom]
+    choice = str(params.get("quote") or "rotate").strip().lower()
+    if choice not in CHRISTMAS_STORY_QUOTES:
+        quotes = list(CHRISTMAS_STORY_QUOTES.values())
+        minute = ctx.now.toordinal() * 1440 + ctx.now.hour * 60 + ctx.now.minute
+        return list(quotes[minute % len(quotes)])
+    return list(CHRISTMAS_STORY_QUOTES[choice])
 
 
 @register("tableau", description="Several sprites standing in a row on a common floor",

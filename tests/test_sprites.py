@@ -204,3 +204,43 @@ def test_the_house_name_is_replaceable(app, now):
     custom, _ = app.render_scene(
         "house", {"house": "gryffindor", "text": "10 points"}, app.context(now))
     assert named.to_ascii() != custom.to_ascii()
+
+
+# --- a christmas story -----------------------------------------------------
+
+def test_the_leg_lamp_wears_fishnets():
+    """Skin and mesh alternate along the leg: a stocking, not a brown stick."""
+    sprite = get_sprite("leglamp")
+    row = sprite.rows[10].strip(".")
+    assert set(row) == {"L", "n"} and "LL" not in row and "nn" not in row
+
+
+def test_the_red_ryder_has_its_lever():
+    assert any("l" in row for row in get_sprite("bbgun").rows)
+
+
+@pytest.mark.parametrize("quote", ["rotate", "eye", "fragile", "award", "fudge",
+                                   "ovaltine", "dare", "bunny"])
+def test_the_christmas_story_scene_renders(app, now, quote):
+    c, label = app.render_scene("christmas-story", {"quote": quote}, app.context(now))
+    assert not label.startswith("error:")
+    assert c.image.size == (192, 32)
+
+
+@pytest.mark.parametrize("width", [64, 128])
+def test_christmas_story_on_a_narrower_panel_keeps_the_lamp(app, now, width):
+    c, _ = app.render_scene("christmas-story", {"quote": "fragile"}, app.context(now, width=width))
+    assert c.width == width
+    assert any(sum(p) > 0 for p in c.image.get_flattened_data())
+
+
+def test_the_christmas_story_quote_rotates(app, now):
+    seen = {app.render_scene("christmas-story", {}, app.context(now.replace(minute=m)))[0].to_ascii()
+            for m in range(7)}
+    assert len(seen) == 7
+
+
+def test_christmas_story_takes_your_own_words(app, now):
+    c, _ = app.render_scene("christmas-story", {"text": "Ralphie|to the rescue"}, app.context(now))
+    stock, _ = app.render_scene("christmas-story", {"quote": "eye"}, app.context(now))
+    assert c.to_ascii() != stock.to_ascii()

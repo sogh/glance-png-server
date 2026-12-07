@@ -1022,6 +1022,87 @@ MIDNIGHT = Sprite(
     palette={"w": "#ffd23c", "h": "#f0f0f0", "o": "#ff3ca0", "y": "#a08c50"},
 )
 
+# --- A Christmas Story -------------------------------------------------------
+#
+# The leg lamp in the front window and the Red Ryder under the tree.
+
+# The major award. The shade is lit from inside, so it is the brightest thing
+# on the panel, with its fringe along the bottom edge; below it, the fishnet
+# leg -- skin and mesh in a checker, which is what makes it a stocking rather
+# than a brown stick -- thigh, knee, calf, ankle, then the black stiletto
+# standing on the base. Without the calf it is a table leg.
+LEG_LAMP = Sprite(
+    rows=(
+        ".....kkk.....",
+        "....sssss....",
+        "...sssssss...",
+        "...sssSsss...",
+        "..ssssSssss..",
+        "..sssssssss..",
+        ".sssssssssss.",
+        ".sssssssssss.",
+        "sssssssssssss",
+        "f.f.f.f.f.f.f",
+        "....LnLnL....",
+        "....nLnLn....",
+        "....LnLnL....",
+        ".....LnLn....",
+        ".....nLnL....",
+        ".....LnL.....",
+        ".....nLn.....",
+        ".....LnLn....",
+        ".....nLnL....",
+        ".....LnLn....",
+        "......LnL....",
+        "......nL.....",
+        "......KK.....",
+        "......KKKK...",
+        "......K.KKKK.",
+        "......K......",
+        "...bbbbbbb...",
+        "..bBBBBBBBb..",
+    ),
+    palette={
+        "k": "#8a6a2a",     # finial
+        "s": "#ffd98a",     # the shade, lit
+        "S": "#fff4d0",     # the bulb showing through
+        "f": "#d89a3a",     # fringe
+        "L": "#e8b48c",     # leg
+        "n": "#3a2418",     # the fishnet over it
+        "K": "#6a6a78",     # the shoe: black, but black is invisible on an unlit panel
+        "b": "#4a4a52",     # base
+        "B": "#7a7a84",     # its top edge, catching the light
+    },
+)
+
+
+# An official Red Ryder carbine-action two-hundred-shot range model air
+# rifle, pointing right. The lever loop under the receiver is what makes it a
+# Red Ryder rather than any rifle; the brass saddle ring and the brand in the
+# stock are there because Ralphie would want them.
+BB_GUN = Sprite(
+    rows=(
+        "...............................s.",
+        "........ggggggggggggggggggggggggg",
+        "Bww....gggggggWWWWWWWWWWWgggggg..",
+        "Bwwwwwwgggyg.WWWWWWWWWWWW........",
+        "Bwwrwwwwgggyg....................",
+        "Bwwwwwwwwgl...l..................",
+        "Bwwwww....l...l..................",
+        "...........lll...................",
+    ),
+    palette={
+        "s": "#b0b0b8",     # front sight
+        "g": "#8a8a94",     # barrel and receiver
+        "W": "#b06a32",     # forend
+        "w": "#8e5426",     # stock
+        "r": "#e04030",     # the brand burned into it
+        "B": "#4a2a14",     # butt plate
+        "y": "#e0b040",     # saddle ring
+        "l": "#a0a0aa",     # lever
+    },
+)
+
 
 SPRITES: dict[str, Sprite] = {
     "sweatpants": SWEATPANTS,
@@ -1065,6 +1146,8 @@ SPRITES: dict[str, Sprite] = {
     "bottle": CHAMPAGNE_BOTTLE,
     "partyhat": PARTY_HAT,
     "midnight": MIDNIGHT,
+    "leglamp": LEG_LAMP,
+    "bbgun": BB_GUN,
 }
 
 # For the house scene: each house's banner and the colour its name is set in.

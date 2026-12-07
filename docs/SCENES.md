@@ -45,6 +45,7 @@ You can also render one directly, which is how the preview page does it:
 | [`banner`](#banner) | A welcome banner -- title, subtitle, evergreens |
 | [`baseball`](#baseball) | Last result and next game for the teams you follow |
 | [`blank`](#blank) | An intentionally dark panel |
+| [`christmas-story`](#christmas-story) | A Christmas Story: the leg lamp, the Red Ryder, a line |
 | [`clock`](#clock) | Time and date |
 | [`columns`](#columns) | Three columns of upcoming events, packed by day |
 | [`countdown`](#countdown) | Days remaining until a date or a season |
@@ -140,6 +141,16 @@ An intentionally dark panel
 
 | Param | Type | Default | Means |
 |---|---|---|---|
+| `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
+
+### `christmas-story`
+
+A Christmas Story: the leg lamp, the Red Ryder, a line
+
+| Param | Type | Default | Means |
+|---|---|---|---|
+| `quote` | select | `rotate` | Which line; rotate changes it every minute. One of: `rotate`, `eye`, `fragile`, `award`, `fudge`, `ovaltine`, `dare`, `bunny`. |
+| `text` | text | — | Your own words instead; a | splits them over two lines. |
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 
 ### `clock`
