@@ -255,7 +255,7 @@ def test_the_griswold_lights_go_out():
     assert len(dark) == 1 and max(next(iter(dark))) < 80
 
 
-@pytest.mark.parametrize("film", ["both", "story", "vacation"])
+@pytest.mark.parametrize("film", ["both", "story", "vacation", "elf"])
 def test_the_christmas_movies_scene_renders(app, now, film):
     c, label = app.render_scene("christmas-movies", {"film": film}, app.context(now))
     assert not label.startswith("error:")
@@ -263,7 +263,8 @@ def test_the_christmas_movies_scene_renders(app, now, film):
 
 def test_both_films_take_turns(app, now):
     from glance.scenes.sprite import FILMS, _film_lines
-    films = {id(_film_lines(app.context(now.replace(minute=m)), {}, "both")[0]) for m in range(2)}
+    films = {id(_film_lines(app.context(now.replace(minute=m)), {}, "both")[0])
+             for m in range(len(FILMS))}
     assert films == {id(f) for f in FILMS.values()}
 
 
@@ -292,3 +293,19 @@ def test_griswold_auto_alternates(app, now):
     a, _ = app.render_scene("griswold", {}, app.context(now.replace(minute=0)))
     b, _ = app.render_scene("griswold", {}, app.context(now.replace(minute=1)))
     assert a.to_ascii() != b.to_ascii()
+
+
+def test_buddy_wears_yellow_tights():
+    sprite = get_sprite("buddy")
+    r, g, b = sprite.color_for("y")
+    assert r > 200 and g > 180 and b < 100
+
+
+@pytest.mark.parametrize("quote", ["santa", "cheer", "food", "throne"])
+def test_the_elf_lines_fit_between_the_props(app, now, quote):
+    """The longest lines still leave room for Buddy and the syrup."""
+    from glance.fonts import get_font
+    from glance.scenes.sprite import FILMS
+    film = FILMS["elf"]
+    room = 192 - 2 * 2 - film.left.width - film.right.width - 2 * 4
+    assert max(get_font("5x7").measure(line) for line in film.quotes[quote]) <= room

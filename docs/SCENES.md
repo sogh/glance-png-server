@@ -151,8 +151,8 @@ Christmas films: their props either side, and a line between
 
 | Param | Type | Default | Means |
 |---|---|---|---|
-| `film` | select | `both` | Which film; both takes turns, a minute each. One of: `both`, `story`, `vacation`. |
-| `quote` | select | `rotate` | Which line; rotate changes it every minute. One of: `rotate`, `eye`, `fragile`, `award`, `fudge`, `ovaltine`, `dare`, `bunny`, `beaut`, `sap`, `jelly`, `neck`, `happiest`, `twinkling`, `squirrel`, `carpet`. |
+| `film` | select | `both` | Which film; both takes turns, a minute each. One of: `both`, `story`, `vacation`, `elf`. |
+| `quote` | select | `rotate` | Which line; rotate changes it every minute. One of: `rotate`, `eye`, `fragile`, `award`, `fudge`, `ovaltine`, `dare`, `bunny`, `beaut`, `sap`, `jelly`, `neck`, `happiest`, `twinkling`, `squirrel`, `carpet`, `santa`, `smiling`, `nutcracker`, `coffee`, `cheer`, `ninny`, `throne`, `food`. |
 | `text` | text | — | Your own words instead; a | splits them over two lines. |
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 
@@ -162,8 +162,8 @@ A Christmas Story: the leg lamp, the Red Ryder, a line
 
 | Param | Type | Default | Means |
 |---|---|---|---|
-| `film` | select | `story` | Which film; both takes turns, a minute each. One of: `both`, `story`, `vacation`. |
-| `quote` | select | `rotate` | Which line; rotate changes it every minute. One of: `rotate`, `eye`, `fragile`, `award`, `fudge`, `ovaltine`, `dare`, `bunny`, `beaut`, `sap`, `jelly`, `neck`, `happiest`, `twinkling`, `squirrel`, `carpet`. |
+| `film` | select | `story` | Which film; both takes turns, a minute each. One of: `both`, `story`, `vacation`, `elf`. |
+| `quote` | select | `rotate` | Which line; rotate changes it every minute. One of: `rotate`, `eye`, `fragile`, `award`, `fudge`, `ovaltine`, `dare`, `bunny`, `beaut`, `sap`, `jelly`, `neck`, `happiest`, `twinkling`, `squirrel`, `carpet`, `santa`, `smiling`, `nutcracker`, `coffee`, `cheer`, `ninny`, `throne`, `food`. |
 | `text` | text | — | Your own words instead; a | splits them over two lines. |
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 

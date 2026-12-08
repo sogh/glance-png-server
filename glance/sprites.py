@@ -1213,6 +1213,85 @@ SQUIRREL = Sprite(
     },
 )
 
+# --- Elf ------------------------------------------------------------------------
+#
+# Buddy, and the maple syrup he puts on everything.
+
+# Buddy the Elf: the pointed green hat flopping to one side over a white fur
+# band, green tunic with a black belt and gold buckle, yellow tights. The
+# yellow legs are what make him Buddy rather than any elf -- an elf in green
+# tights is just a shelf ornament.
+BUDDY = Sprite(
+    rows=(
+        "..........H..",
+        ".........HH..",
+        "........HHH..",
+        ".......HHH...",
+        "......HHHH...",
+        ".....HHHHH...",
+        "....HHHHHH...",
+        "...WWWWWWWW..",
+        "....hssssh...",
+        "....skssks...",
+        "....ssssss...",
+        "....mssssm...",
+        ".....mmmm....",
+        "...WGGGGGW...",
+        "..GGGGGGGGG..",
+        ".GGGGGGGGGGG.",
+        ".GGGGGGGGGGG.",
+        ".GGbbbYbbbGG.",
+        ".sGGGGGGGGGs.",
+        "..GGGGGGGGG..",
+        ".GGGGGGGGGGG.",
+        "...yyy.yyy...",
+        "...yyy.yyy...",
+        "...yyy.yyy...",
+        "...yyy.yyy...",
+        "..dddd.dddd..",
+    ),
+    palette={
+        "H": "#2e9e46",     # hat
+        "W": "#f4f4f0",     # fur band and collar
+        "h": "#8a5a2a",     # hair
+        "s": "#f0c8a0",     # skin
+        "k": "#101010",     # eyes
+        "m": "#d0403a",     # the smile -- smiling's his favourite
+        "G": "#2e9e46",     # tunic
+        "b": "#3a3a3a",     # belt: black would vanish on an unlit panel
+        "Y": "#ffd23c",     # buckle
+        "y": "#ffd23c",     # tights
+        "d": "#6a4a2a",     # shoes
+    },
+)
+
+
+# A bottle of maple syrup: red cap, amber glass, a cream label with a red
+# leaf. The leaf is what makes it syrup rather than beer.
+MAPLE_SYRUP = Sprite(
+    rows=(
+        "...rr...",
+        "...rr...",
+        "...aa...",
+        "..aaaa..",
+        ".AaaaaA.",
+        "AaaaaaaA",
+        "AaLLLLaA",
+        "AaLllLaA",
+        "AaLLLLaA",
+        "AaaaaaaA",
+        "AaaaaaaA",
+        ".AAAAAA.",
+    ),
+    palette={
+        "r": "#d0302a",     # cap
+        "a": "#d07a20",     # syrup through the glass
+        "A": "#8a4a12",     # the glass's edge, darker
+        "L": "#f0e6c8",     # label
+        "l": "#c0392b",     # the leaf on it
+    },
+)
+
 
 SPRITES: dict[str, Sprite] = {
     "sweatpants": SWEATPANTS,
@@ -1261,6 +1340,8 @@ SPRITES: dict[str, Sprite] = {
     "griswold": GRISWOLD_HOUSE,
     "moosemug": MOOSE_MUG,
     "squirrel": SQUIRREL,
+    "buddy": BUDDY,
+    "syrup": MAPLE_SYRUP,
 }
 
 # For the house scene: each house's banner and the colour its name is set in.

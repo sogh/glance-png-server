@@ -11,8 +11,9 @@ from typing import Any
 from ..canvas import Canvas
 from ..fonts import get_font
 from ..layout import MARGIN, centre
-from ..sprites import (BB_GUN, GRISWOLD_HOUSE, HOUSES, LEG_LAMP, LIGHTS_OFF, MOOSE_MUG,
-                       SPRITES, SQUIRREL, Sprite, draw_sprite, get_sprite)
+from ..sprites import (BB_GUN, BUDDY, GRISWOLD_HOUSE, HOUSES, LEG_LAMP, LIGHTS_OFF,
+                       MAPLE_SYRUP, MOOSE_MUG, SANTA, SPRITES, SQUIRREL, Sprite,
+                       draw_sprite, get_sprite)
 from .base import Param, RenderContext, register
 
 
@@ -237,10 +238,24 @@ FILMS: dict[str, Film] = {
             "carpet": ("WHY IS THE CARPET", "ALL WET, TODD?"),
         },
     ),
+    "elf": Film(
+        BUDDY, MAPLE_SYRUP,
+        ("#ffd23c", "#46c85a"),     # Buddy's yellow tights, then his green tunic
+        {
+            "santa": ("SANTA!", "I KNOW HIM!"),
+            "smiling": ("SMILING'S MY", "FAVORITE"),
+            "nutcracker": ("SON OF A", "NUTCRACKER!"),
+            "coffee": ("WORLD'S BEST", "CUP OF COFFEE"),
+            "cheer": ("THE BEST WAY TO SPREAD", "CHRISTMAS CHEER"),
+            "ninny": ("COTTON-HEADED", "NINNY MUGGINS"),
+            "throne": ("YOU SIT ON A", "THRONE OF LIES!"),
+            "food": ("CANDY, CANDY CANES,", "CANDY CORNS & SYRUP"),
+        },
+    ),
 }
 
 # Lines that bring a guest: drawn beside the words, standing on the floor.
-QUOTE_GUESTS: dict[str, Sprite] = {"squirrel": SQUIRREL}
+QUOTE_GUESTS: dict[str, Sprite] = {"squirrel": SQUIRREL, "santa": SANTA}
 
 ALL_QUOTES = [key for film in FILMS.values() for key in film.quotes]
 
