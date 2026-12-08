@@ -45,12 +45,14 @@ You can also render one directly, which is how the preview page does it:
 | [`banner`](#banner) | A welcome banner -- title, subtitle, evergreens |
 | [`baseball`](#baseball) | Last result and next game for the teams you follow |
 | [`blank`](#blank) | An intentionally dark panel |
+| [`christmas-movies`](#christmas-movies) | Christmas films: their props either side, and a line between |
 | [`christmas-story`](#christmas-story) | A Christmas Story: the leg lamp, the Red Ryder, a line |
 | [`clock`](#clock) | Time and date |
 | [`columns`](#columns) | Three columns of upcoming events, packed by day |
 | [`countdown`](#countdown) | Days remaining until a date or a season |
 | [`date`](#date) | Day and date, no clock |
 | [`entities`](#entities) | Home Assistant entity states |
+| [`griswold`](#griswold) | The Griswold house, before and after the lights come on |
 | [`holiday`](#holiday) | The currently active holiday |
 | [`house`](#house) | A Hogwarts house banner, or all four |
 | [`instagram`](#instagram) | Follower and post counts for an Instagram account |
@@ -143,13 +145,25 @@ An intentionally dark panel
 |---|---|---|---|
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 
+### `christmas-movies`
+
+Christmas films: their props either side, and a line between
+
+| Param | Type | Default | Means |
+|---|---|---|---|
+| `film` | select | `both` | Which film; both takes turns, a minute each. One of: `both`, `story`, `vacation`. |
+| `quote` | select | `rotate` | Which line; rotate changes it every minute. One of: `rotate`, `eye`, `fragile`, `award`, `fudge`, `ovaltine`, `dare`, `bunny`, `beaut`, `sap`, `jelly`, `neck`, `happiest`, `twinkling`, `squirrel`, `carpet`. |
+| `text` | text | — | Your own words instead; a | splits them over two lines. |
+| `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
+
 ### `christmas-story`
 
 A Christmas Story: the leg lamp, the Red Ryder, a line
 
 | Param | Type | Default | Means |
 |---|---|---|---|
-| `quote` | select | `rotate` | Which line; rotate changes it every minute. One of: `rotate`, `eye`, `fragile`, `award`, `fudge`, `ovaltine`, `dare`, `bunny`. |
+| `film` | select | `story` | Which film; both takes turns, a minute each. One of: `both`, `story`, `vacation`. |
+| `quote` | select | `rotate` | Which line; rotate changes it every minute. One of: `rotate`, `eye`, `fragile`, `award`, `fudge`, `ovaltine`, `dare`, `bunny`, `beaut`, `sap`, `jelly`, `neck`, `happiest`, `twinkling`, `squirrel`, `carpet`. |
 | `text` | text | — | Your own words instead; a | splits them over two lines. |
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 
@@ -224,6 +238,15 @@ Home Assistant entity states
 | `title` | text | — | Header line, rows layout only. |
 | `accent` | color | `teal` | One of: any palette colour or `#rrggbb`. |
 | `alert` | color | `red` | Colour for a low battery or an open door. One of: any palette colour or `#rrggbb`. |
+| `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
+
+### `griswold`
+
+The Griswold house, before and after the lights come on
+
+| Param | Type | Default | Means |
+|---|---|---|---|
+| `lit` | select | `auto` | auto: dark one minute, blazing the next. One of: `auto`, `on`, `off`. |
 | `background` | color | `black` | One of: any palette colour or `#rrggbb`. |
 
 ### `holiday`

@@ -5,12 +5,14 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 from ..canvas import Canvas
 from ..fonts import get_font
 from ..layout import MARGIN, centre
-from ..sprites import BB_GUN, HOUSES, LEG_LAMP, SPRITES, draw_sprite, get_sprite
+from ..sprites import (BB_GUN, GRISWOLD_HOUSE, HOUSES, LEG_LAMP, LIGHTS_OFF, MOOSE_MUG,
+                       SPRITES, SQUIRREL, Sprite, draw_sprite, get_sprite)
 from .base import Param, RenderContext, register
 
 
@@ -193,83 +195,222 @@ NEW_YEAR_TABLEAU = ("champagne,firework^,partyhat,firework-pink^,midnight,"
                     "firework-blue^,bottle,firework^,champagne")
 
 
-# Two lines each, so they fit between the lamp and the gun at a readable size.
-CHRISTMAS_STORY_QUOTES: dict[str, tuple[str, str]] = {
-    "eye": ("YOU'LL SHOOT", "YOUR EYE OUT!"),
-    "fragile": ("FRA-GEE-LAY", "IT MUST BE ITALIAN"),
-    "award": ("IT'S A", "MAJOR AWARD!"),
-    "fudge": ("OH...", "FUDGE!"),
-    "ovaltine": ("BE SURE TO DRINK", "YOUR OVALTINE"),
-    "dare": ("I TRIPLE-DOG", "DARE YOU"),
-    "bunny": ("HE LOOKS LIKE A", "PINK NIGHTMARE"),
+# --- Christmas films ----------------------------------------------------------
+#
+# Each film brings a prop for either end of the panel, two colours for its
+# words, and its lines -- two lines each, so they fit between the props at a
+# readable size.
+
+@dataclass(frozen=True)
+class Film:
+    left: Sprite
+    right: Sprite
+    colors: tuple[str, str]
+    quotes: dict[str, tuple[str, str]]
+
+
+FILMS: dict[str, Film] = {
+    "story": Film(
+        LEG_LAMP, BB_GUN,
+        ("#ffd98a", "#e04030"),     # the lamp's glow, then Red Ryder red
+        {
+            "eye": ("YOU'LL SHOOT", "YOUR EYE OUT!"),
+            "fragile": ("FRA-GEE-LAY", "IT MUST BE ITALIAN"),
+            "award": ("IT'S A", "MAJOR AWARD!"),
+            "fudge": ("OH...", "FUDGE!"),
+            "ovaltine": ("BE SURE TO DRINK", "YOUR OVALTINE"),
+            "dare": ("I TRIPLE-DOG", "DARE YOU"),
+            "bunny": ("HE LOOKS LIKE A", "PINK NIGHTMARE"),
+        },
+    ),
+    "vacation": Film(
+        GRISWOLD_HOUSE, MOOSE_MUG,
+        ("#46c85a", "#ff3c3c"),     # Griswold green and red
+        {
+            "beaut": ("IT'S A BEAUT,", "CLARK"),
+            "sap": ("LITTLE FULL,", "LOTTA SAP"),
+            "jelly": ("JELLY OF THE", "MONTH CLUB"),
+            "neck": ("SAVE THE NECK", "FOR ME, CLARK"),
+            "happiest": ("HAP-HAP-HAPPIEST", "CHRISTMAS"),
+            "twinkling": ("THE LITTLE LIGHTS", "AREN'T TWINKLING"),
+            "squirrel": ("", "SQUIRREL!"),
+            "carpet": ("WHY IS THE CARPET", "ALL WET, TODD?"),
+        },
+    ),
 }
 
+# Lines that bring a guest: drawn beside the words, standing on the floor.
+QUOTE_GUESTS: dict[str, Sprite] = {"squirrel": SQUIRREL}
 
+ALL_QUOTES = [key for film in FILMS.values() for key in film.quotes]
+
+
+def _movie_params(default_film: str) -> list[Param]:
+    return [
+        Param("film", "select", default_film, options=["both", *FILMS],
+              help="Which film; both takes turns, a minute each"),
+        Param("quote", "select", "rotate", options=["rotate", *ALL_QUOTES],
+              help="Which line; rotate changes it every minute"),
+        Param("text", "text", "",
+              help="Your own words instead; a | splits them over two lines"),
+        Param("background", "color", "black", options="@colors"),
+    ]
+
+
+@register("christmas-movies",
+          description="Christmas films: their props either side, and a line between",
+          params=_movie_params("both"))
+def render_christmas_movies(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
+    return _render_film(ctx, params, "both")
+
+
+# The first of them, kept under its own name so a channel that already
+# shows it carries on.
 @register("christmas-story", description="A Christmas Story: the leg lamp, the Red Ryder, a line",
-          params=[
-              Param("quote", "select", "rotate", options=["rotate", *CHRISTMAS_STORY_QUOTES],
-                    help="Which line; rotate changes it every minute"),
-              Param("text", "text", "",
-                    help="Your own words instead; a | splits them over two lines"),
-              Param("background", "color", "black", options="@colors"),
-          ])
+          params=_movie_params("story"))
 def render_christmas_story(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
-    """The leg lamp at the left, the Red Ryder at the right, a line between.
+    return _render_film(ctx, params, "story")
+
+
+def _render_film(ctx: RenderContext, params: dict[str, Any], default_film: str) -> Canvas:
+    """One prop at the left, one at the right, a line between.
 
     Both stand on the same floor, like the tableau, so they read as a front
-    room rather than two stickers. On a narrower panel the gun goes first and
-    then the words: the lamp alone still says which film.
+    room rather than two stickers. On a narrower panel the right-hand prop
+    goes first and then the words: the left one alone still says which film.
     """
     c = ctx.canvas()
     c.clear(params.get("background", "black"))
-    lines = _story_lines(ctx, params)
+    film, lines, key = _film_lines(ctx, params, default_film)
+    guest = QUOTE_GUESTS.get(key)
     font = get_font("5x7")
     margin, gap = 2, 4
     floor = c.height - 2
+    left_prop, right_prop = film.left, film.right
 
-    lamp_x = margin
-    gun_x = c.width - margin - BB_GUN.width
-    room = gun_x - gap - (lamp_x + LEG_LAMP.width + gap)
-    widest = max(font.measure(line) for line in lines)
-    if widest > room:
-        # No room for the gun as well: lamp and words.
-        gun_x = None
-        room = c.width - margin - (lamp_x + LEG_LAMP.width + gap)
-    if widest > room:
-        # No room for words either (a single module): the lamp, centred.
-        draw_sprite(c, LEG_LAMP, (c.width - LEG_LAMP.width) // 2, floor - LEG_LAMP.height)
+    words = [line for line in lines if line]
+    widest = max(font.measure(line) for line in words)
+    need = widest + (guest.width + gap if guest else 0)
+    left = margin + left_prop.width + gap
+    right_x: int | None = c.width - margin - right_prop.width
+    room = right_x - gap - left
+    if need > room:
+        right_x = None
+        room = c.width - margin - left
+    if need > room:
+        draw_sprite(c, left_prop, (c.width - left_prop.width) // 2, floor - left_prop.height)
         c.festive = "ambient"
         return c
 
-    draw_sprite(c, LEG_LAMP, lamp_x, floor - LEG_LAMP.height)
-    if gun_x is not None:
-        draw_sprite(c, BB_GUN, gun_x, floor - BB_GUN.height)
+    draw_sprite(c, left_prop, margin, floor - left_prop.height)
+    if right_x is not None:
+        draw_sprite(c, right_prop, right_x, floor - right_prop.height)
 
-    left = lamp_x + LEG_LAMP.width + gap
     leading = 3
-    scale = 2 if (widest * 2 <= room
-                  and len(lines) * font.height * 2 + leading <= c.height - 2) else 1
-    block = len(lines) * font.height * scale + leading * (len(lines) - 1)
+    scale = 2 if (need + widest <= room          # widest * 2 plus the guest
+                  and len(words) * font.height * 2 + leading <= c.height - 2) else 1
+    need = widest * scale + (guest.width + gap if guest else 0)
+    block = len(words) * font.height * scale + leading * (len(words) - 1)
     y = (c.height - block) // 2
-    colors = ("#ffd98a", "#e04030")     # the lamp's glow, then Red Ryder red
+    start = left + (room - need) // 2
     for i, line in enumerate(lines):
-        x = left + (room - font.measure(line) * scale) // 2
-        c.text(x, y, line, colors[i % 2], font, "left", None, scale)
+        if not line:
+            continue
+        x = start + (widest * scale - font.measure(line) * scale) // 2
+        c.text(x, y, line, film.colors[i % 2], font, "left", None, scale)
         y += font.height * scale + leading
+    if guest:
+        draw_sprite(c, guest, start + widest * scale + gap, y - leading - guest.height)
     c.festive = "ambient"
     return c
 
 
-def _story_lines(ctx: RenderContext, params: dict[str, Any]) -> list[str]:
+def _film_lines(ctx: RenderContext, params: dict[str, Any],
+                default_film: str) -> tuple[Film, list[str], str]:
+    """The film, its two lines, and which quote they are ("" for your own)."""
+    choice = str(params.get("film") or default_film).strip().lower()
+    names = list(FILMS) if choice not in FILMS else [choice]
+    minute = ctx.now.toordinal() * 1440 + ctx.now.hour * 60 + ctx.now.minute
+
+    key = str(params.get("quote") or "rotate").strip().lower()
+    for name, film in FILMS.items():
+        if key in film.quotes:
+            return film, list(film.quotes[key]), key
+
+    # Taking turns: the film changes every minute, and the line within it
+    # every time that film comes round again.
+    film = FILMS[names[minute % len(names)]]
     custom = str(params.get("text") or "").strip()
     if custom:
-        return [part.strip() for part in custom.split("|") if part.strip()][:2] or [custom]
-    choice = str(params.get("quote") or "rotate").strip().lower()
-    if choice not in CHRISTMAS_STORY_QUOTES:
-        quotes = list(CHRISTMAS_STORY_QUOTES.values())
-        minute = ctx.now.toordinal() * 1440 + ctx.now.hour * 60 + ctx.now.minute
-        return list(quotes[minute % len(quotes)])
-    return list(CHRISTMAS_STORY_QUOTES[choice])
+        lines = [part.strip() for part in custom.split("|") if part.strip()][:2] or [custom]
+        return film, lines, ""
+    keys = list(film.quotes)
+    key = keys[(minute // len(names)) % len(keys)]
+    return film, list(film.quotes[key]), key
+
+
+@register("griswold", description="The Griswold house, before and after the lights come on",
+          params=[
+              Param("lit", "select", "auto", options=["auto", "on", "off"],
+                    help="auto: dark one minute, blazing the next"),
+              Param("background", "color", "black", options="@colors"),
+          ])
+def render_griswold(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
+    """The lighting ceremony.
+
+    Dark, it is a house and the brag on the box: 25,000 imported Italian
+    bulbs. Lit, the house blazes, a string of bulbs runs the length of the
+    panel top and bottom, and the words give way to HALLELUJAH! On a 64px
+    module it is the house alone, lit or not.
+    """
+    c = ctx.canvas()
+    c.clear(params.get("background", "black"))
+    mode = str(params.get("lit") or "auto").strip().lower()
+    lit = mode == "on" or (mode != "off" and ctx.now.minute % 2 == 1)
+
+    house = GRISWOLD_HOUSE
+    font = get_font("5x7")
+    floor = c.height - 3 if lit else c.height - 2
+    if lit:
+        _string_of_lights(c, 0)
+        _string_of_lights(c, c.height - 1)
+        lines = [("HALLELUJAH!", "#ffd23c")]
+    else:
+        lines = [("25,000 IMPORTED", "#8a8a8a"), ("ITALIAN BULBS", "#6a6a6a")]
+
+    margin, gap = 4, 6
+    room = c.width - 2 * margin - house.width - gap
+    widest = max(font.measure(text) for text, _ in lines)
+    if widest > room:
+        draw_sprite(c, house, (c.width - house.width) // 2, floor - house.height,
+                    override=None if lit else LIGHTS_OFF)
+        return c
+
+    draw_sprite(c, house, margin, floor - house.height,
+                override=None if lit else LIGHTS_OFF)
+    left = margin + house.width + gap
+    scale = 1
+    for candidate in (3, 2):
+        if widest * candidate <= room and font.height * candidate * len(lines) <= c.height - 6:
+            scale = candidate
+            break
+    leading = 3
+    block = len(lines) * font.height * scale + leading * (len(lines) - 1)
+    y = (c.height - block) // 2
+    for text, color in lines:
+        x = left + (room - font.measure(text) * scale) // 2
+        c.text(x, y, text, color, font, "left", None, scale)
+        y += font.height * scale + leading
+    # Snow on the house is fine; anything else would be gilding Clark's lily.
+    c.festive = "ambient"
+    return c
+
+
+def _string_of_lights(c: Canvas, y: int) -> None:
+    """Bulbs every third pixel, cycling the house's four colours."""
+    colors = [GRISWOLD_HOUSE.palette[k] for k in "1234"]
+    for i, x in enumerate(range(1, c.width, 3)):
+        c.pixel(x, y, colors[i % 4])
 
 
 @register("tableau", description="Several sprites standing in a row on a common floor",

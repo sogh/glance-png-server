@@ -1103,6 +1103,116 @@ BB_GUN = Sprite(
     },
 )
 
+# --- Christmas Vacation ------------------------------------------------------
+#
+# The Griswold house, a moose mug of eggnog, and the squirrel from the tree.
+
+# The house outlined in lights: roof edges, the eave, the windows and the door,
+# the bulbs cycling red, green, blue, yellow so a string reads as a string and
+# not as a coloured line. The roof and walls are dark on purpose -- the lights
+# are the house. Draw it with LIGHTS_OFF as the override and it is the house
+# before Clark finds the switch.
+GRISWOLD_HOUSE = Sprite(
+    rows=(
+        "............1............",
+        "...........2R3...........",
+        "..........4RRR1..cc......",
+        ".........2RRRRR3.cc......",
+        "........4RRRRRRR1cc......",
+        ".......2RRRRRRRRRcc......",
+        "......3RRRRRRRRRRR4......",
+        ".....1RRRRRRRRRRRRR2.....",
+        "....3RRRRRRRRRRRRRRR4....",
+        "...1RRRRRRRRRRRRRRRRR2...",
+        "..3RRRRRRRRRRRRRRRRRRR4..",
+        ".1RRRRRRRRRRRRRRRRRRRRR2.",
+        "3412341234123412341234123",
+        "..wwwwwwwwwwwwwwwwwwwww..",
+        "..ww42424wwwwwww42424ww..",
+        "..ww2YYY3w41234w2YYY3ww..",
+        "..ww4YYY1w2DDD3w4YYY1ww..",
+        "..ww2YYY3w4DDD1w2YYY3ww..",
+        "..ww13131w2DDD3w13131ww..",
+        "..wwwwwwww4DDD1wwwwwwww..",
+        "..wwwwwwww2DDD3wwwwwwww..",
+        "SSSSSSSSSSSSSSSSSSSSSSSSS",
+    ),
+    palette={
+        "1": "#ff2828",     # the bulbs
+        "2": "#28d250",
+        "3": "#3c8cff",
+        "4": "#ffd23c",
+        "R": "#3a2c34",     # roof
+        "c": "#7a3a2a",     # chimney
+        "w": "#4a3e38",     # walls
+        "Y": "#e0b050",     # windows, lit from inside
+        "D": "#6a2a1e",     # door
+        "S": "#c8d2e6",     # snow
+    },
+)
+
+# Every bulb dark, and the windows too: what the house looks like until the
+# extension cords meet.
+LIGHTS_OFF = {"1": "#3a3a3a", "2": "#3a3a3a", "3": "#3a3a3a", "4": "#3a3a3a",
+              "Y": "#5a4a30"}
+
+
+# The moose mug: a green mug whose front is a moose's face, antlers standing
+# up off the rim, eggnog to the brim. The pale snout is what makes the face
+# a moose; the antlers, what make the mug a moose mug rather than a frog.
+MOOSE_MUG = Sprite(
+    rows=(
+        "a.a.a.....a.a.a.",
+        "aaaaa.....aaaaa.",
+        ".aaaa.....aaaa..",
+        "...aa.....aa....",
+        "..eeeeeeeeeee...",
+        "..GGGGGGGGGGGHH.",
+        "..GGkGGGGGkGG..H",
+        "..GGGGGGGGGGG..H",
+        "..GGGGNNNGGGG..H",
+        "..GGGNNNNNGGG..H",
+        "..GGNNNNNNNGG..H",
+        "..GGNnNNNnNGG.H.",
+        "..GGGNNNNNGGGH..",
+        "..GGGGGGGGGGG...",
+        "...GGGGGGGGG....",
+    ),
+    palette={
+        "a": "#c8a070",     # antlers
+        "e": "#f4ecd0",     # eggnog
+        "G": "#2e8a3c",     # the mug
+        "H": "#247030",     # its handle, a shade darker
+        "k": "#101010",     # eyes
+        "N": "#b08058",     # snout
+        "n": "#3a2418",     # nostrils
+    },
+)
+
+
+# The squirrel, sitting up, tail curled over its back. Small, for setting
+# beside a line of text that says SQUIRREL!
+SQUIRREL = Sprite(
+    rows=(
+        "......tt..",
+        ".....tttt.",
+        "..h..tt.tt",
+        ".hhh.t...t",
+        "hkhhbt....",
+        ".hhbbbt...",
+        "..bbbbt...",
+        "..bbbbb...",
+        ".ff..ff...",
+    ),
+    palette={
+        "h": "#9a7a5a",     # head
+        "k": "#101010",     # eye
+        "b": "#8a6a4a",     # body
+        "t": "#b0906a",     # tail, lighter so it stands off the body
+        "f": "#6a4a30",     # feet
+    },
+)
+
 
 SPRITES: dict[str, Sprite] = {
     "sweatpants": SWEATPANTS,
@@ -1148,6 +1258,9 @@ SPRITES: dict[str, Sprite] = {
     "midnight": MIDNIGHT,
     "leglamp": LEG_LAMP,
     "bbgun": BB_GUN,
+    "griswold": GRISWOLD_HOUSE,
+    "moosemug": MOOSE_MUG,
+    "squirrel": SQUIRREL,
 }
 
 # For the house scene: each house's banner and the colour its name is set in.

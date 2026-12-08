@@ -244,3 +244,51 @@ def test_christmas_story_takes_your_own_words(app, now):
     c, _ = app.render_scene("christmas-story", {"text": "Ralphie|to the rescue"}, app.context(now))
     stock, _ = app.render_scene("christmas-story", {"quote": "eye"}, app.context(now))
     assert c.to_ascii() != stock.to_ascii()
+
+
+# --- christmas vacation ----------------------------------------------------
+
+def test_the_griswold_lights_go_out():
+    """With LIGHTS_OFF every bulb is the same dark grey: no colour survives."""
+    from glance.sprites import GRISWOLD_HOUSE, LIGHTS_OFF
+    dark = {GRISWOLD_HOUSE.color_for(k, LIGHTS_OFF) for k in "1234"}
+    assert len(dark) == 1 and max(next(iter(dark))) < 80
+
+
+@pytest.mark.parametrize("film", ["both", "story", "vacation"])
+def test_the_christmas_movies_scene_renders(app, now, film):
+    c, label = app.render_scene("christmas-movies", {"film": film}, app.context(now))
+    assert not label.startswith("error:")
+
+
+def test_both_films_take_turns(app, now):
+    from glance.scenes.sprite import FILMS, _film_lines
+    films = {id(_film_lines(app.context(now.replace(minute=m)), {}, "both")[0]) for m in range(2)}
+    assert films == {id(f) for f in FILMS.values()}
+
+
+def test_a_quote_picks_its_own_film(app, now):
+    from glance.scenes.sprite import FILMS, _film_lines
+    film, lines, _ = _film_lines(app.context(now), {"film": "story", "quote": "beaut"}, "both")
+    assert film is FILMS["vacation"] and lines[1] == "CLARK"
+
+
+@pytest.mark.parametrize("width", [64, 128, 192])
+def test_the_squirrel_fits(app, now, width):
+    c, label = app.render_scene("christmas-movies", {"quote": "squirrel"},
+                                app.context(now, width=width))
+    assert not label.startswith("error:") and c.width == width
+
+
+def test_the_griswold_house_lights_up(app, now):
+    off, _ = app.render_scene("griswold", {"lit": "off"}, app.context(now))
+    on, _ = app.render_scene("griswold", {"lit": "on"}, app.context(now))
+    assert off.to_ascii() != on.to_ascii()
+    top = [on.image.getpixel((x, 0)) for x in range(on.width)]
+    assert len({p for p in top if sum(p)}) >= 4, "a string of lights across the top"
+
+
+def test_griswold_auto_alternates(app, now):
+    a, _ = app.render_scene("griswold", {}, app.context(now.replace(minute=0)))
+    b, _ = app.render_scene("griswold", {}, app.context(now.replace(minute=1)))
+    assert a.to_ascii() != b.to_ascii()
