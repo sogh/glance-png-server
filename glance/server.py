@@ -10,17 +10,19 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+from io import BytesIO
 from typing import Any
 from urllib.parse import urlencode
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from PIL import Image
 from pydantic import BaseModel
 
 from . import artstore, todostore
 from .fonts import FONTS
 from .palette import NAMED
-from .sprites import SPRITES
+from .sprites import SPRITES, Sprite
 from .editor import editor_page
 from .runtime import GlanceApp
 from .scenes import REGISTRY
@@ -86,6 +88,18 @@ def _png_response(body: bytes, label: str, extra: dict[str, str] | None = None) 
     }
     headers.update(extra or {})
     return Response(content=body, media_type="image/png", headers=headers)
+
+
+def _sprite_png(sprite: Sprite) -> bytes:
+    img = Image.new("RGB", (sprite.width + 2, sprite.height + 2), (0, 0, 0))
+    for y, row in enumerate(sprite.rows):
+        for x, ch in enumerate(row):
+            color = sprite.color_for(ch)
+            if color is not None:
+                img.putpixel((x + 1, y + 1), tuple(color))
+    out = BytesIO()
+    img.save(out, format="PNG")
+    return out.getvalue()
 
 
 class ChannelUpdate(BaseModel):
@@ -398,6 +412,17 @@ def create_app(config_path: str | None = None) -> FastAPI:
         )
         return _png_response(glance.png(canvas), label)
 
+    @api.get("/sprite/{ref}")
+    def sprite_png(ref: str, request: Request) -> Response:
+        """One sprite on its own, at its native size with a pixel of black
+        round it -- for the preview page's sprite sheet, not for the panel."""
+        require_token(request)
+        name = ref[:-4] if ref.endswith(".png") else ref
+        sprite = SPRITES.get(name.strip().lower())
+        if sprite is None:
+            raise HTTPException(status_code=404, detail=f"no sprite: {name}")
+        return _png_response(_sprite_png(sprite), f"sprite:{name}")
+
     # --- preview ------------------------------------------------------------
 
     @api.get("/preview", response_class=HTMLResponse)
@@ -456,6 +481,19 @@ def create_app(config_path: str | None = None) -> FastAPI:
                   if hasattr(REGISTRY[sid], "description") else "")
             for sid in sorted(REGISTRY) if sid != "static"
         )
+        def sprite_tile(name: str) -> str:
+            sprite = SPRITES[name]
+            # Twice the page zoom: sprites are a few pixels across, and the
+            # point of the sheet is to see every one of them.
+            scale = zoom * 2
+            return (
+                f'<figure class="sprite"><img src="{tokened(f"/sprite/{name}.png")}" alt="{name}" '
+                f'style="width:{(sprite.width + 2) * scale}px">'
+                f"<figcaption><b>{name}</b><span>{sprite.width}&times;{sprite.height}</span>"
+                "</figcaption></figure>"
+            )
+
+        sprite_tiles = "".join(sprite_tile(n) for n in SPRITES)
         static_frames = "".join(
             frame(f"/s/static:{n}.png", f"static:{n}") for n in list_static(ctx)
         )
@@ -478,6 +516,8 @@ def create_app(config_path: str | None = None) -> FastAPI:
  figcaption {{ display:flex; gap:12px; padding-top:5px; color:#8a8a98; }}
  figcaption span {{ color:#5a5a68; }}
  .grid {{ display:flex; flex-wrap:wrap; gap:20px; }}
+ .sprites {{ align-items:flex-end; gap:24px 28px; }}
+ figure.sprite figcaption {{ flex-direction:column; gap:0; }}
  a {{ color:#7cf; }}
 </style>
 <h1>Glance preview &mdash; {glance.settings.width}&times;32 at {zoom}&times;</h1>
@@ -488,6 +528,9 @@ def create_app(config_path: str | None = None) -> FastAPI:
  &middot; <a href="{tokened(f'/preview?zoom={3 if zoom != 3 else 5}')}">toggle zoom</a></p>
 {"".join(parts) or "<p class='meta'>No channels configured.</p>"}
 <h3>All scenes</h3><div class="grid">{scene_frames}</div>
+<h3>All sprites ({len(SPRITES)})</h3>
+<p class="meta">Every piece of pixel art, on its own -- for checking the art, not a panel.</p>
+<div class="grid sprites">{sprite_tiles}</div>
 <h3>Static artwork ({len(list_static(ctx))})</h3><div class="grid">{static_frames
     or "<p class='meta'>Drop PNGs into assets/static/ to see them here.</p>"}</div>
 <script>

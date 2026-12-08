@@ -1157,35 +1157,41 @@ LIGHTS_OFF = {"1": "#3a3a3a", "2": "#3a3a3a", "3": "#3a3a3a", "4": "#3a3a3a",
               "Y": "#5a4a30"}
 
 
-# The moose mug: a green mug whose front is a moose's face, antlers standing
-# up off the rim, eggnog to the brim. The pale snout is what makes the face
-# a moose; the antlers, what make the mug a moose mug rather than a frog.
+# The moose mug: clear glass, the way they are in the film -- a light blue
+# outline and nothing else where the glass is empty, so the antlers are
+# drawn in glass too, hollow. The body is full of eggnog, cream with a
+# frothy top and a fleck or two of nutmeg, and the moose's face is pressed
+# into the glass: eyes and a broad snout showing as darker shapes in the
+# nog. A glint down one side is what makes it glass rather than a cream
+# blob with a blue border.
 MOOSE_MUG = Sprite(
     rows=(
-        "a.a.a.....a.a.a.",
-        "aaaaa.....aaaaa.",
-        ".aaaa.....aaaa..",
-        "...aa.....aa....",
-        "..eeeeeeeeeee...",
-        "..GGGGGGGGGGGHH.",
-        "..GGkGGGGGkGG..H",
-        "..GGGGGGGGGGG..H",
-        "..GGGGNNNGGGG..H",
-        "..GGGNNNNNGGG..H",
-        "..GGNNNNNNNGG..H",
-        "..GGNnNNNnNGG.H.",
-        "..GGGNNNNNGGGH..",
-        "..GGGGGGGGGGG...",
-        "...GGGGGGGGG....",
+        "o.o.o.....o.o.o.",
+        "ogogo.....ogogo.",
+        ".oggo.....oggo..",
+        "..oog.....goo...",
+        "..ooooooooooo...",
+        "..ofnfffffnfooo.",
+        "..oweKeeeKeeo.o.",
+        "..oweeeeeeeeo..o",
+        "..oweeeeeeeeo..o",
+        "..oweeEEEEeeo..o",
+        "..oweEeeeeEeo..o",
+        "..oweEnEEnEeo.o.",
+        "..oweeEEEEeeooo.",
+        "..oweeeeeeeeo...",
+        "...oeeeeeeeo....",
+        "....ooooooo.....",
     ),
     palette={
-        "a": "#c8a070",     # antlers
-        "e": "#f4ecd0",     # eggnog
-        "G": "#2e8a3c",     # the mug
-        "H": "#247030",     # its handle, a shade darker
-        "k": "#101010",     # eyes
-        "N": "#b08058",     # snout
-        "n": "#3a2418",     # nostrils
+        "o": "#9ad4f0",     # the glass's edge
+        "g": "#3a5868",     # empty glass: the antlers, faintly there
+        "w": "#e8f8ff",     # a glint down the side
+        "f": "#fff6dc",     # froth on top
+        "n": "#a0703c",     # nutmeg
+        "e": "#f0e0b0",     # eggnog
+        "E": "#c8b480",     # the snout moulded into the glass, in shadow
+        "K": "#7a9ab0",     # eyes, likewise
     },
 )
 

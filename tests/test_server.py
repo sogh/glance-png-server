@@ -287,3 +287,30 @@ def test_nothing_served_is_an_animated_png(client):
         body = client.get(ref).content
         assert body.startswith(b"\x89PNG\r\n\x1a\n"), ref
         assert b"acTL" not in body, f"{ref} is still an APNG"
+
+
+# --- the sprite sheet --------------------------------------------------------
+
+def test_a_sprite_is_served_on_its_own(client):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from glance.sprites import SPRITES
+    r = client.get("/sprite/moosemug.png")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+    img = Image.open(BytesIO(r.content))
+    sprite = SPRITES["moosemug"]
+    assert img.size == (sprite.width + 2, sprite.height + 2)
+
+
+def test_an_unknown_sprite_is_a_404(client):
+    assert client.get("/sprite/nope.png").status_code == 404
+
+
+def test_the_preview_page_shows_every_sprite(client):
+    from glance.sprites import SPRITES
+    page = client.get("/preview").text
+    assert f"All sprites ({len(SPRITES)})" in page
+    for name in SPRITES:
+        assert f"/sprite/{name}.png" in page
