@@ -56,6 +56,8 @@ class Holiday:
     subtitle: str | None = None
     image: str | None = None         # static PNG under assets/static
     countdown: bool = False          # show "IN 3 DAYS" during the lead-up
+    short: str | None = None         # for a calendar column header, if the name is long
+    sprites: list[str] = field(default_factory=list)   # its little scene on the calendar
     spec: dict[str, Any] = field(default_factory=dict)
 
     def occurrence(self, year: int) -> date | None:
@@ -113,10 +115,36 @@ def load_holidays(path: str | Path) -> list[Holiday]:
                 subtitle=item.get("subtitle"),
                 image=item.get("image"),
                 countdown=bool(item.get("countdown", False)),
+                short=item.get("short"),
+                sprites=_names(item.get("sprites")),
                 spec=item,
             )
         )
     return out
+
+
+def _names(raw: Any) -> list[str]:
+    """`sprites:` as a YAML list or one comma-separated string."""
+    if not raw:
+        return []
+    items = raw if isinstance(raw, list) else str(raw).split(",")
+    return [str(n).strip() for n in items if str(n).strip()]
+
+
+def holidays_between(holidays: list[Holiday], start: date,
+                     end: date) -> list[tuple[date, Holiday]]:
+    """Every holiday that lands on a day from `start` to `end`, inclusive.
+
+    The day itself, not its window: this is for putting a holiday on a
+    calendar, where the lead-up is the calendar's own business.
+    """
+    hits = []
+    for h in holidays:
+        for year in range(start.year, end.year + 1):
+            occ = h.occurrence(year)
+            if occ is not None and start <= occ <= end:
+                hits.append((occ, h))
+    return sorted(hits, key=lambda dh: dh[0])
 
 
 def active_holidays(holidays: list[Holiday], today: date) -> list[tuple[Holiday, int]]:

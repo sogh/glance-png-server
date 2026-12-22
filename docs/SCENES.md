@@ -196,6 +196,7 @@ Three columns of upcoming events, packed by day
 | `time_color` | color | — | The time, drawn apart from the title; defaults to the accent. One of: any palette colour or `#rrggbb`. |
 | `from_days` | number | `0` | Start this many days ahead. 0 is today; 3 skips the near term a companion panel already covers. (min 0, max 30) |
 | `lookahead_days` | number | `14` | How far ahead to look for events. (min 1, max 90) |
+| `holidays` | bool | `true` | Give each holiday its own column, named and decorated, even with nothing booked. |
 
 ### `countdown`
 

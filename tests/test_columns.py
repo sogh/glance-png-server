@@ -359,3 +359,76 @@ def test_an_event_happening_now_still_turns_the_time_green(app):
     live = ev(0, 6, 30, "Standup")          # started an hour before NOW
     assert live.is_now(NOW)
     assert parse("green") in colours(render(app, [live], {"accent": "amber"}))
+
+
+# --- holidays ---------------------------------------------------------------
+
+XMAS_EVE = datetime(2026, 12, 24, 7, 0, tzinfo=TZ)
+
+
+def render_on(app, now, events, params=None):
+    ctx = app.context(now, brightness=1.0)
+    ctx.calendars = FakeCalendars(events)
+    ctx.calendar = None
+    return REGISTRY["columns"].render(ctx, params or {})
+
+
+def at(now, day, hour, title, all_day=False):
+    start = now.replace(hour=hour, minute=0) + timedelta(days=day)
+    return Event(summary=title, start=start, end=start + timedelta(hours=1),
+                 all_day=all_day, raw_summary=title)
+
+
+def lit(c, x0, x1, y0=0, y1=32):
+    return sum(1 for x in range(x0, x1) for y in range(y0, y1)
+               if sum(c.image.getpixel((x, y))) > 0)
+
+
+def test_a_holiday_with_nothing_booked_still_gets_a_column(app):
+    """Christmas Eve and the 27th are booked; the 25th is not, and used to vanish."""
+    events = [at(XMAS_EVE, 0, 9, "Wrap"), at(XMAS_EVE, 3, 9, "Returns")]
+    with_holidays = render_on(app, XMAS_EVE, events)
+    without = render_on(app, XMAS_EVE, events, {"holidays": False})
+    assert with_holidays.to_ascii() != without.to_ascii()
+    # The middle column is Christmas: its scene stands on the bottom rows.
+    assert lit(with_holidays, 64, 128, 20, 32) > 40
+
+
+def test_the_holiday_column_rule_is_in_the_holiday_accent(app):
+    from glance.palette import parse
+    c = render_on(app, XMAS_EVE, [at(XMAS_EVE, 0, 9, "Wrap")])
+    red = tuple(parse("red"))
+    assert any(c.image.getpixel((x, 5)) == red for x in range(65, 127))
+
+
+def test_a_holiday_with_events_keeps_them(app):
+    events = [at(XMAS_EVE, 1, 10, "Dinner at Mum's")]
+    c = render_on(app, XMAS_EVE, events)
+    plain = render_on(app, XMAS_EVE, events, {"holidays": False})
+    # Christmas is the second column either way: it has an event.
+    assert lit(c, 64, 128, 7, 13) == lit(plain, 64, 128, 7, 13)
+
+
+def test_the_holiday_itself_from_a_feed_is_not_listed_twice(app):
+    from glance.scenes.columns import _with_holidays
+    from glance.sources.holidays import holidays_between
+    hols = dict(holidays_between(app.context(XMAS_EVE).holidays,
+                                 XMAS_EVE.date(), XMAS_EVE.date() + timedelta(days=3)))
+    days = dict(_with_holidays([at(XMAS_EVE, 1, 0, "Christmas Day", all_day=True)], hols))
+    assert days[date(2026, 12, 25)] == []
+
+
+def test_holidays_alone_make_the_panel_available(app):
+    ctx = app.context(XMAS_EVE)
+    ctx.calendars = FakeCalendars([])
+    ctx.calendar = None
+    assert REGISTRY["columns"].available(ctx, {})
+    assert not REGISTRY["columns"].available(ctx, {"holidays": False})
+
+
+def test_holidays_between_finds_the_day_not_the_window():
+    from glance.sources.holidays import Holiday, holidays_between
+    xmas = Holiday(name="Christmas", slug="christmas", window=14, spec={"date": "12-25"})
+    assert holidays_between([xmas], date(2026, 12, 1), date(2026, 12, 24)) == []
+    assert holidays_between([xmas], date(2026, 12, 20), date(2027, 1, 5)) == [
+        (date(2026, 12, 25), xmas)]

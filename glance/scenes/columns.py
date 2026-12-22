@@ -12,12 +12,14 @@ what the day looks like.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from ..canvas import Canvas
 from ..fonts import get_font
 from ..palette import dim
+from ..sources.holidays import Holiday, holidays_between
+from ..sprites import Sprite, draw_sprite, get_sprite
 from .agenda import day_label
 from .base import Param, RenderContext, register
 
@@ -121,8 +123,49 @@ def _events(ctx: RenderContext, params: dict[str, Any]):
     return events
 
 
+def _holidays(ctx: RenderContext, params: dict[str, Any]) -> dict[date, Holiday]:
+    """Holidays landing in the window the panel looks at, by day."""
+    if not params.get("holidays", True) or not ctx.holidays:
+        return {}
+    first = ctx.today + timedelta(days=int(params.get("from_days", 0)))
+    last = ctx.today + timedelta(days=int(params.get("lookahead_days", 14)))
+    out: dict[date, Holiday] = {}
+    for day, holiday in holidays_between(ctx.holidays, first, last):
+        out.setdefault(day, holiday)
+    return out
+
+
 def _available(ctx: RenderContext, params: dict[str, Any]) -> bool:
-    return bool(params.get("always")) or bool(_events(ctx, params))
+    return (bool(params.get("always")) or bool(_events(ctx, params))
+            or bool(_holidays(ctx, params)))
+
+
+def _with_holidays(events, holidays: dict[date, Holiday]) -> list[tuple[date, list]]:
+    """Days to show: every day with events, and every holiday, events or not.
+
+    A holiday with nothing booked is exactly the day that would otherwise
+    vanish from the calendar. An all-day event that is the holiday itself --
+    "Christmas Day" from a holidays feed -- is dropped, since the column
+    already says so.
+    """
+    def is_the_holiday(event) -> bool:
+        holiday = holidays.get(event.start.date())
+        return bool(holiday and event.all_day
+                    and holiday.name.lower().rstrip("'s") in event.summary.lower())
+
+    days = dict(group_by_day([e for e in events if not is_the_holiday(e)]))
+    for day in holidays:
+        days.setdefault(day, [])
+    return [(d, days[d]) for d in sorted(days)]
+
+
+def holiday_scene(holiday: Holiday, room: int) -> list[Sprite]:
+    """The holiday's sprites that fit across `room`, dropped from the ends
+    inward so the middle of the arrangement -- usually the point -- survives."""
+    sprites = [s for s in (get_sprite(n) for n in holiday.sprites) if s is not None]
+    while sprites and sum(s.width for s in sprites) + 2 * (len(sprites) - 1) > room:
+        sprites.pop(0 if len(sprites) % 2 == 0 else -1)
+    return sprites
 
 
 @register("columns", available=_available,
@@ -150,6 +193,9 @@ def _available(ctx: RenderContext, params: dict[str, Any]) -> bool:
                          "near term a companion panel already covers."),
               Param("lookahead_days", "number", 14, minimum=1, maximum=90,
                     help="How far ahead to look for events"),
+              Param("holidays", "bool", True,
+                    help="Give each holiday its own column, named and decorated, "
+                         "even with nothing booked"),
           ])
 def render_columns(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
     c = ctx.canvas()
@@ -177,7 +223,8 @@ def render_columns(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
     total = skip + count
 
     events = _events(ctx, params)
-    if not events:
+    holidays = _holidays(ctx, params)
+    if not events and not holidays:
         ahead = int(params.get("from_days", 0))
         message = (f"nothing after {ahead} days" if ahead else "nothing scheduled")
         c.centered(str(params.get("empty", message)), "dim", small,
@@ -187,7 +234,7 @@ def render_columns(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
     # Each column can be a different day, so consider at least as many days as
     # there are columns to fill.
     day_limit = max(1, int(params.get("days", total)))
-    days = group_by_day(events)[:day_limit]
+    days = _with_holidays(events, holidays)[:day_limit]
     layout = plan(days, total)[skip:]
 
     if not layout:
@@ -202,14 +249,28 @@ def render_columns(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
         if index:
             c.vline(x - 1, 2, c.height - 4, dim(accent, 0.25))
 
-        label = day_label(column["events"][0].start, ctx.now) if column["events"] else ""
-        if column["continued"]:
+        when = datetime.combine(column["day"], time(), tzinfo=ctx.now.tzinfo)
+        label = day_label(when, ctx.now)
+        holiday = holidays.get(column["day"])
+        if holiday is not None:
+            _holiday_header(c, x, inner, label, holiday, small, accent,
+                            quiet=column["continued"])
+        elif column["continued"]:
             # A continuation is the same day, said quietly so the eye does not
             # read it as a new one.
             c.text(x + 1, HEADER_Y, label, dim(accent, 0.4), small, max_width=inner)
         else:
             c.text(x + 1, HEADER_Y, label, accent, small, max_width=inner)
-        c.hline(x + 1, RULE_Y, inner, dim(accent, 0.3))
+        if holiday is None:
+            c.hline(x + 1, RULE_Y, inner, dim(accent, 0.3))
+
+        if holiday is not None and not column["events"]:
+            _holiday_body(c, x, width, holiday)
+            if holiday.sprites:
+                # The panel has dressed itself for the day: the seasonal
+                # layer may snow on it, but more sprites would crowd it.
+                c.festive = "ambient"
+            continue
 
         # The "+N" badge shares the last row with a title, so its width has to
         # come out of that title's budget -- otherwise it simply draws over it.
@@ -258,4 +319,59 @@ def render_columns(ctx: RenderContext, params: dict[str, Any]) -> Canvas:
             # Say how many did not fit rather than silently dropping the day.
             c.text(x + width - 2, FIRST_ROW_Y + (ROWS_PER_COLUMN - 1) * ROW_STEP,
                    badge, dim(accent, 0.75), small, "right")
+
+        if holiday is not None and not badge:
+            # A busy holiday still gets a token of itself, in whatever room
+            # the events leave below them.
+            top = FIRST_ROW_Y + row * ROW_STEP
+            fits = [s for s in holiday_scene(holiday, inner)
+                    if s.height <= c.height - top and s.width <= inner]
+            if fits:
+                pick = max(fits, key=lambda s: s.height)
+                draw_sprite(c, pick, x + (width - pick.width) // 2, c.height - pick.height)
     return c
+
+
+def _holiday_header(c: Canvas, x: int, inner: int, label: str, holiday: Holiday,
+                    small, accent: str, quiet: bool) -> None:
+    """"FRI CHRISTMAS": the day in the panel's accent, the holiday in its own
+    colour, and the rule beneath in the holiday's accent at full strength --
+    the one column on the panel whose rule is not dimmed."""
+    name = (holiday.short or holiday.name).upper()
+    fade = 0.4 if quiet else 1.0
+    gap = 3
+    if small.measure(label) + gap + small.measure(name) <= inner:
+        c.text(x + 1, HEADER_Y, label, dim(accent, fade), small)
+        c.text(x + 1 + small.measure(label) + gap, HEADER_Y, name,
+               dim(holiday.color, fade), small)
+    else:
+        # No room for both: the holiday says which day it is.
+        c.text(x + 1, HEADER_Y, name, dim(holiday.color, fade), small, max_width=inner)
+    c.hline(x + 1, RULE_Y, inner, dim(holiday.accent, fade))
+
+
+def _holiday_body(c: Canvas, x: int, width: int, holiday: Holiday) -> None:
+    """A day with nothing booked but the holiday: its little scene, standing
+    on the bottom of the panel. With no art for it, its name, large."""
+    room = width - 4
+    sprites = holiday_scene(holiday, room)
+    if sprites:
+        gap = 2
+        total = sum(s.width for s in sprites) + gap * (len(sprites) - 1)
+        sx = x + (width - total) // 2
+        for sprite in sprites:
+            draw_sprite(c, sprite, sx, c.height - min(sprite.height, c.height - FIRST_ROW_Y))
+            sx += sprite.width + gap
+        return
+
+    big = get_font("5x7")
+    words = (holiday.short or holiday.name).upper().split()
+    lines = big.wrap(" ".join(words), room)
+    if len(lines) > 3 or any(big.measure(line) > room for line in lines):
+        big = get_font("3x5")
+        lines = big.wrap(" ".join(words), room)[:4]
+    block = len(lines) * (big.height + 2) - 2
+    y = FIRST_ROW_Y + (c.height - FIRST_ROW_Y - block) // 2
+    for line in lines:
+        c.text(x + (width - big.measure(line)) // 2, y, line, holiday.color, big)
+        y += big.height + 2

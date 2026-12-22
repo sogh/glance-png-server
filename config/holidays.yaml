@@ -10,6 +10,9 @@
 # after:     days AFTER the date it keeps showing
 # countdown: show "IN 3 DAYS" during the lead-up
 # image:     a file in assets/static/ to use instead of the generated card
+# short:     a shorter name for the calendar's column header
+# sprites:   its little scene on the calendar, when nothing else is booked
+#            that day -- sprite names, left to right (see /preview)
 # ---------------------------------------------------------------------------
 
 - name: "New Year's Day"
@@ -20,6 +23,8 @@
   color: white
   accent: amber
   countdown: true
+  short: NEW YEAR
+  sprites: [champagne, midnight, champagne]
 
 - name: Valentine's
   date: "02-14"
@@ -27,6 +32,7 @@
   color: pink
   accent: crimson
   countdown: true
+  short: VALENTINE
 
 - name: St Patrick's
   date: "03-17"
@@ -50,6 +56,7 @@
   countdown: true
   # Drop a 192x32 PNG at assets/static/halloween.png and uncomment to use it:
   # image: halloween
+  sprites: [candycorn, pumpkin, candycorn]
 
 - name: Thanksgiving
   rule: { nth: 4, weekday: thu, month: 11 }
@@ -57,6 +64,7 @@
   color: amber
   accent: brown
   countdown: true
+  sprites: [turkey]
 
 - name: Christmas
   date: "12-25"
@@ -66,12 +74,14 @@
   accent: red
   countdown: true
   # image: christmas
+  sprites: [present, bigtree, gift]
 
 - name: Memorial Day
   rule: { nth: -1, weekday: mon, month: 5 }
   window: 2
   color: white
   accent: blue
+  short: MEMORIAL
 
 - name: Independence Day
   date: "07-04"
@@ -79,3 +89,5 @@
   color: white
   accent: red
   countdown: true
+  short: JULY 4TH
+  sprites: [firework, firework-blue, firework-pink]
