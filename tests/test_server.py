@@ -11,9 +11,21 @@ from glance.server import create_app
 
 
 @pytest.fixture
-def client(project: Path) -> TestClient:
+def client(project: Path, now) -> TestClient:
     app = create_app(str(project / "config" / "settings.yaml"))
-    app.state.glance.carousel.min_advance_interval = 0
+    glance = app.state.glance
+    glance.carousel.min_advance_interval = 0
+
+    # Pin the clock to conftest's September morning. The test project's
+    # `main` channel opens with a Christmas holiday takeover whose window runs
+    # from 11 December, so every test counting what that channel shows passed
+    # most of the year and failed every December.
+    real = glance.context
+
+    def pinned(when=None, *args, **kwargs):
+        return real(when or now, *args, **kwargs)
+
+    glance.context = pinned
     return TestClient(app)
 
 
